@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vervalvergelijking Trainer — NaSk</title>
+  <style>
+    :root {
+      --bg-blue: #1e78b8;
+      --header-blue: #166299;
+      --tile-color: #0d9488;
+      --tile-bg: #ccfbf1;
+      --success: #10b981;
+      --success-bg: #d1fae5;
+      --success-text: #065f46;
+      --danger: #ef4444;
+      --danger-bg: #fee2e2;
+      --danger-text: #991b1b;
+      --text-main: #1e293b;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --bg-soft: #f8fafc;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-blue);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Bovenbalk in stijl van de hoofdpagina */
+    .topbar {
+      background-color: var(--header-blue);
+      padding: 0.85rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+    }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      background-color: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding: 0.45rem 0.9rem;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      transition: background-color 0.15s ease;
+    }
+
+    .back-btn:hover {
+      background-color: rgba(255, 255, 255, 0.28);
+    }
+
+    .topbar-title {
+      color: rgba(255, 255, 255, 0.9);
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+
+    /* Hoofdcontainer */
+    .main-wrapper {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 1.5rem 1rem 2.5rem;
+    }
+
+    .container {
+      background: #ffffff;
+      padding: 1.75rem;
+      border-radius: 12px;
+      border-top: 4px solid var(--tile-color);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+      max-width: 920px;
+      width: 100%;
+    }
+
+    .header-center {
+      text-align: center;
+      margin-bottom: 1.25rem;
+    }
+
+    .category-tag {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--tile-color);
+      background-color: var(--tile-bg);
+      padding: 0.2rem 0.6rem;
+      border-radius: 5px;
+      margin-bottom: 0.45rem;
+    }
+
+    h1 {
+      color: var(--text-main);
+      font-size: 1.45rem;
+      margin-bottom: 0.2rem;
+    }
+
+    .subtitle {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .score-pill {
+      display: inline-block;
+      margin-top: 0.65rem;
+      padding: 0.35rem 1rem;
+      background-color: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .score-pill span {
+      color: var(--tile-color);
+    }
+
+    /* Selectiebalk */
+    .selector-row {
+      display: flex;
+      gap: 0.65rem;
+      margin-bottom: 1.15rem;
+    }
+
+    .selector-row select {
+      flex: 1;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 0.6rem 0.8rem;
+      font-size: 0.94rem;
+      font-weight: 600;
+      color: var(--text-main);
+      background-color: #ffffff;
+      outline: none;
+    }
+
+    .selector-row select:focus {
+      border-color: var(--tile-color);
+    }
+
+    /* Oefenkaart */
+    .card {
+      background-color: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.35rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .mode-badge {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 0.25rem 0.75rem;
+      border-radius: 999px;
+      margin-bottom: 1rem;
+    }
+
+    .mode-daughter {
+      background-color: #d1fae5;
+      color: #065f46;
+    }
+
+    .mode-radiation {
+      background-color: #fef3c7;
+      color: #92400e;
+    }
+
+    /* Vergelijking */
+    .equation {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      margin-bottom: 1.15rem;
+    }
+
+    .nuclide-given {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.4rem 0.65rem;
+      border-radius: 9px;
+      border: 1.5px solid transparent;
+    }
+
+    .nuclide-parent {
+      background-color: #dbeafe;
+      border-color: #93c5fd;
+      color: #1e3a8a;
+    }
+
+    .nuclide-daughter {
+      background-color: #d1fae5;
+      border-color: #6ee7b7;
+      color: #065f46;
+    }
+
+    .nuclide-rad {
+      background-color: #fef3c7;
+      border-color: #fcd34d;
+      color: #78350f;
+    }
+
+    .nuclide-nums {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      font-size: 0.85rem;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    .nuclide-sym {
+      font-size: 1.55rem;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    .nuclide-input-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      background-color: #ffffff;
+      border: 2px dashed #94a3b8;
+      padding: 0.45rem 0.6rem;
+      border-radius: 9px;
+    }
+
+    .nuclide-input-nums {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .nuclide-input-nums input {
+      width: 3.4rem;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 0.2rem 0.3rem;
+      text-align: center;
+      font-size: 0.88rem;
+      font-weight: 700;
+      font-family: inherit;
+      color: var(--text-main);
+      outline: none;
+    }
+
+    .nuclide-input-nums input:focus,
+    .el-input:focus,
+    .rad-select:focus {
+      border-color: var(--tile-color);
+    }
+
+    .el-input {
+      width: 3.6rem;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 7px;
+      padding: 0.35rem 0.25rem;
+      text-align: center;
+      font-size: 1.25rem;
+      font-weight: 800;
+      font-family: inherit;
+      color: var(--text-main);
+      outline: none;
+    }
+
+    .rad-select {
+      border: 1.5px solid #cbd5e1;
+      border-radius: 7px;
+      padding: 0.4rem 0.45rem;
+      font-size: 1rem;
+      font-weight: 700;
+      font-family: inherit;
+      color: var(--text-main);
+      background-color: #ffffff;
+      outline: none;
+    }
+
+    .eq-op {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    /* Kleurlegenda vergelijking */
+    .eq-legend {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      flex-wrap: wrap;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-bottom: 1.15rem;
+    }
+
+    .eq-legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .swatch {
+      width: 11px;
+      height: 11px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+
+    /* Knoppen */
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+      justify-content: center;
+    }
+
+    button {
+      font-size: 0.9rem;
+      font-weight: 700;
+      padding: 0.6rem 1.05rem;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+
+    button:active {
+      transform: scale(0.99);
+    }
+
+    .btn-primary {
+      background-color: var(--tile-color);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background-color: #0f766e;
+    }
+
+    button:disabled {
+      background-color: #cbd5e1;
+      cursor: not-allowed;
+    }
+
+    .btn-next {
+      background-color: #2563eb;
+      color: #ffffff;
+    }
+
+    .btn-next:hover {
+      background-color: #1d4ed8;
+    }
+
+    .btn-purple {
+      background-color: #7c3aed;
+      color: #ffffff;
+    }
+
+    .btn-purple:hover {
+      background-color: #6d28d9;
+    }
+
+    .btn-gray {
+      background-color: #e2e8f0;
+      color: var(--text-main);
+    }
+
+    .btn-gray:hover {
+      background-color: #cbd5e1;
+    }
+
+    /* Hints, Oplossing, Feedback */
+    .hints-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.65rem;
+      margin-top: 1rem;
+      font-size: 0.86rem;
+    }
+
+    @media (max-width: 520px) {
+      .hints-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .hint-card {
+      padding: 0.65rem 0.85rem;
+      border-radius: 8px;
+      background-color: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fde68a;
+    }
+
+    .solution-box {
+      margin-top: 1rem;
+      padding: 0.85rem 1rem;
+      background-color: #f3e8ff;
+      border: 1px solid #d8b4fe;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      color: #581c87;
+    }
+
+    .solution-eq {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin: 0.3rem 0;
+    }
+
+    .feedback-box {
+      margin-top: 1rem;
+      padding: 0.85rem 1rem;
+      border-radius: 8px;
+      font-size: 0.9rem;
+    }
+
+    .feedback-box.ok {
+      background-color: var(--success-bg);
+      border: 1px solid #a7f3d0;
+      color: var(--success-text);
+    }
+
+    .feedback-box.err {
+      background-color: var(--danger-bg);
+      border: 1px solid #fecaca;
+      color: var(--danger-text);
+    }
+
+    .feedback-box ul {
+      margin-top: 0.35rem;
+      padding-left: 1.2rem;
+    }
+
+    /* Periodiek systeem */
+    .pt-card {
+      background-color: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.15rem;
+      margin-bottom: 1.15rem;
+    }
+
+    .pt-card h2 {
+      font-size: 1rem;
+      color: var(--text-main);
+      margin-bottom: 0.2rem;
+    }
+
+    .pt-sub {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-bottom: 0.85rem;
+    }
+
+    .pt-scroll {
+      overflow-x: auto;
+      padding-bottom: 0.25rem;
+    }
+
+    .pt-inner {
+      min-width: 620px;
+    }
+
+    .pt-grid {
+      display: grid;
+      grid-template-columns: repeat(18, 1fr);
+      gap: 2px;
+    }
+
+    .pt-cell {
+      aspect-ratio: 1;
+      border-radius: 3px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: default;
+      position: relative;
+      user-select: none;
+    }
+
+    .pt-cell .z {
+      font-size: 7px;
+      color: #475569;
+      line-height: 1;
+    }
+
+    .pt-cell .s {
+      font-size: 10px;
+      font-weight: 700;
+      color: #0f172a;
+      line-height: 1.2;
+    }
+
+    .pt-placeholder {
+      aspect-ratio: 1;
+      border-radius: 3px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 7px;
+      font-weight: 700;
+      color: #334155;
+    }
+
+    .hl-parent {
+      outline: 2.5px solid #2563eb;
+      outline-offset: -1px;
+      box-shadow: 0 0 5px rgba(37, 99, 235, 0.45);
+      z-index: 2;
+    }
+
+    .hl-daughter {
+      outline: 2.5px solid #16a34a;
+      outline-offset: -1px;
+      box-shadow: 0 0 5px rgba(22, 163, 74, 0.45);
+      z-index: 2;
+    }
+
+    .pt-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-top: 0.85rem;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .pt-legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+
+    .pt-tooltip {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background-color: #1e293b;
+      color: #ffffff;
+      padding: 0.4rem 0.95rem;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      pointer-events: none;
+      z-index: 50;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+      display: none;
+    }
+
+    /* Aanpak tips */
+    .tips-box {
+      padding: 0.9rem 1.1rem;
+      background-color: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      color: #92400e;
+    }
+
+    .tips-box p {
+      font-weight: 700;
+      margin-bottom: 0.35rem;
+    }
+
+    .tips-box ol {
+      padding-left: 1.25rem;
+      line-height: 1.55;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <a href="index.html" class="back-btn">← Alle oefeningen</a>
+    <span class="topbar-title">Oefenprogramma's NaSk</span>
+  </header>
+
+  <main class="main-wrapper">
+    <div class="container">
+      <div class="header-center">
+        <span class="category-tag">Interactieve applicaties · Atoombouw &amp; Straling</span>
+        <h1>Vervalvergelijking Trainer</h1>
+        <p class="subtitle">Het moederisotoop is gegeven — vul het ontbrekende deel in</p>
+        <div class="score-pill" id="score-pill">Score: <span>0 / 0</span></div>
+      </div>
+
+      <div class="selector-row">
+        <select id="eq-select" aria-label="Kies een isotoop"></select>
+        <button type="button" class="btn-purple" onclick="goRandom()">🔀 Willekeurig</button>
+      </div>
+
+      <div class="card">
+        <div id="mode-badge" class="mode-badge"></div>
+
+        <div class="equation" id="equation-row"></div>
+
+        <div class="eq-legend" id="eq-legend"></div>
+
+        <div class="btn-row">
+          <button type="button" class="btn-primary" id="btn-check" onclick="checkAnswer()">Controleer</button>
+          <button type="button" class="btn-next" id="btn-next" onclick="goRandom()" style="display:none;">🔀 Volgende</button>
+          <button type="button" class="btn-purple" id="btn-sol" onclick="toggleSolution()">👁 Toon antwoord</button>
+          <button type="button" class="btn-gray" onclick="resetCurrent()">Reset</button>
+        </div>
+
+        <div id="hints-area"></div>
+        <div id="solution-area"></div>
+        <div id="feedback-area"></div>
+      </div>
+
+      <div class="pt-card">
+        <h2>Periodiek Systeem der Elementen</h2>
+        <p class="pt-sub">Beweeg met je muis over een vakje voor naam en atoomnummer. Bekende elementen in de vergelijking zijn omlijnd.</p>
+        <div class="pt-scroll">
+          <div class="pt-inner" id="pt-container"></div>
+        </div>
+        <div class="pt-legend">
+          <span><i class="swatch" style="background:#fde68a;"></i>Alkalimetalen</span>
+          <span><i class="swatch" style="background:#fca5a5;"></i>Aardalkalimetalen</span>
+          <span><i class="swatch" style="background:#6ee7b7;"></i>Overgangsmetalen</span>
+          <span><i class="swatch" style="background:#bfdbfe;"></i>Hoofdgroep</span>
+          <span><i class="swatch" style="background:#a5f3fc;"></i>Edelgassen</span>
+          <span><i class="swatch" style="background:#d8b4fe;"></i>Lanthaniden</span>
+          <span><i class="swatch" style="background:#f9a8d4;"></i>Actiniden</span>
+          <span><i class="swatch" style="border:2.5px solid #2563eb;"></i>Moeder</span>
+          <span><i class="swatch" style="border:2.5px solid #16a34a;"></i>Dochter</span>
+        </div>
+      </div>
+
+      <div class="tips-box">
+        <p>💡 Aanpak:</p>
+        <ol>
+          <li>Massagetal ontbrekende deel: <strong>A(moeder) − A(bekende deel)</strong></li>
+          <li>Atoomnummer ontbrekende deel: <strong>Z(moeder) − Z(bekende deel)</strong></li>
+          <li>Zoek het element op via atoomnummer Z in het periodiek systeem hierboven</li>
+        </ol>
+      </div>
+    </div>
+  </main>
+
+  <div class="pt-tooltip" id="pt-tooltip"></div>
+
+  <script>
+    const decayEquations = [
+      { name: "Radium-226",      parent: { element: "Ra", mass: 226, atomic: 88 }, daughter: { element: "Rn", mass: 222, atomic: 86 }, radiationSymbol: "α",  radiationMass: 4, radiationAtomic: 2   },
+      { name: "Thorium-234",     parent: { element: "Th", mass: 234, atomic: 90 }, daughter: { element: "Pa", mass: 234, atomic: 91 }, radiationSymbol: "β⁻", radiationMass: 0, radiationAtomic: -1  },
+      { name: "Uranium-238",     parent: { element: "U",  mass: 238, atomic: 92 }, daughter: { element: "Th", mass: 234, atomic: 90 }, radiationSymbol: "α",  radiationMass: 4, radiationAtomic: 2   },
+      { name: "Kobalt-60",       parent: { element: "Co", mass: 60,  atomic: 27 }, daughter: { element: "Ni", mass: 60,  atomic: 28 }, radiationSymbol: "β⁻", radiationMass: 0, radiationAtomic: -1  },
+      { name: "Plutonium-239",   parent: { element: "Pu", mass: 239, atomic: 94 }, daughter: { element: "U",  mass: 235, atomic: 92 }, radiationSymbol: "α",  radiationMass: 4, radiationAtomic: 2   },
+      { name: "Koolstof-14",     parent: { element: "C",  mass: 14,  atomic: 6  }, daughter: { element: "N",  mass: 14,  atomic: 7  }, radiationSymbol: "β⁻", radiationMass: 0, radiationAtomic: -1  },
+      { name: "Polonium-210",    parent: { element: "Po", mass: 210, atomic: 84 }, daughter: { element: "Pb", mass: 206, atomic: 82 }, radiationSymbol: "α",  radiationMass: 4, radiationAtomic: 2   },
+      { name: "Strontium-90",    parent: { element: "Sr", mass: 90,  atomic: 38 }, daughter: { element: "Y",  mass: 90,  atomic: 39 }, radiationSymbol: "β⁻", radiationMass: 0, radiationAtomic: -1  },
+      { name: "Americium-241",   parent: { element: "Am", mass: 241, atomic: 95 }, daughter: { element: "Np", mass: 237, atomic: 93 }, radiationSymbol: "α",  radiationMass: 4, radiationAtomic: 2   },
+      { name: "Jood-131",        parent: { element: "I",  mass: 131, atomic: 53 }, daughter: { element: "Xe", mass: 131, atomic: 54 }, radiationSymbol: "β⁻", radiationMass: 0, radiationAtomic: -1  },
+      { name: "Radon-222",       parent: { element: "Rn", mass: 222, atomic: 86 }, daughter: { element: "Po", mass: 218, atomic: 84 }, radiationSymbol: "α",  radiationMass: 4, radiationAtomic: 2   },
+      { name: "Cesium-137",      parent: { element: "Cs", mass: 137, atomic: 55 }, daughter: { element: "Ba", mass: 137, atomic: 56 }, radiationSymbol: "β⁻", radiationMass: 0, radiationAtomic: -1  },
+      { name: "Bismut-214 (β⁻)", parent: { element: "Bi", mass: 214, atomic: 83 }, daughter: { element: "Po", mass: 214, atomic: 84 }, radiationSymbol: "β⁻", radiationMass: 0, radiationAtomic: -1  },
+      { name: "Bismut-214 (α)",  parent: { element: "Bi", mass: 214, atomic: 83 }, daughter: { element: "Tl", mass: 210, atomic: 81 }, radiationSymbol: "α",  radiationMass: 4, radiationAtomic: 2   },
+      { name: "Lood-214",        parent: { element: "Pb", mass: 214, atomic: 82 }, daughter: { element: "Bi", mass: 214, atomic: 83 }, radiationSymbol: "β⁻", radiationMass: 0, radiationAtomic: -1  },
+    ];
+
+    const elements = [
+      ["H","Waterstof",1,1,1],["He","Helium",2,1,18],
+      ["Li","Lithium",3,2,1],["Be","Beryllium",4,2,2],["B","Boor",5,2,13],["C","Koolstof",6,2,14],["N","Stikstof",7,2,15],["O","Zuurstof",8,2,16],["F","Fluor",9,2,17],["Ne","Neon",10,2,18],
+      ["Na","Natrium",11,3,1],["Mg","Magnesium",12,3,2],["Al","Aluminium",13,3,13],["Si","Silicium",14,3,14],["P","Fosfor",15,3,15],["S","Zwavel",16,3,16],["Cl","Chloor",17,3,17],["Ar","Argon",18,3,18],
+      ["K","Kalium",19,4,1],["Ca","Calcium",20,4,2],["Sc","Scandium",21,4,3],["Ti","Titanium",22,4,4],["V","Vanadium",23,4,5],["Cr","Chroom",24,4,6],["Mn","Mangaan",25,4,7],["Fe","IJzer",26,4,8],["Co","Kobalt",27,4,9],["Ni","Nikkel",28,4,10],["Cu","Koper",29,4,11],["Zn","Zink",30,4,12],["Ga","Gallium",31,4,13],["Ge","Germanium",32,4,14],["As","Arseen",33,4,15],["Se","Seleen",34,4,16],["Br","Broom",35,4,17],["Kr","Krypton",36,4,18],
+      ["Rb","Rubidium",37,5,1],["Sr","Strontium",38,5,2],["Y","Yttrium",39,5,3],["Zr","Zirkonium",40,5,4],["Nb","Niobium",41,5,5],["Mo","Molybdeen",42,5,6],["Tc","Technetium",43,5,7],["Ru","Ruthenium",44,5,8],["Rh","Rhodium",45,5,9],["Pd","Palladium",46,5,10],["Ag","Zilver",47,5,11],["Cd","Cadmium",48,5,12],["In","Indium",49,5,13],["Sn","Tin",50,5,14],["Sb","Antimoon",51,5,15],["Te","Telluur",52,5,16],["I","Jood",53,5,17],["Xe","Xenon",54,5,18],
+      ["Cs","Cesium",55,6,1],["Ba","Barium",56,6,2],["La","Lanthaan",57,6,3],["Hf","Hafnium",72,6,4],["Ta","Tantaal",73,6,5],["W","Wolfram",74,6,6],["Re","Renium",75,6,7],["Os","Osmium",76,6,8],["Ir","Iridium",77,6,9],["Pt","Platina",78,6,10],["Au","Goud",79,6,11],["Hg","Kwik",80,6,12],["Tl","Thallium",81,6,13],["Pb","Lood",82,6,14],["Bi","Bismut",83,6,15],["Po","Polonium",84,6,16],["At","Astaat",85,6,17],["Rn","Radon",86,6,18],
+      ["Fr","Francium",87,7,1],["Ra","Radium",88,7,2],["Ac","Actinium",89,7,3],["Rf","Rutherfordium",104,7,4],["Db","Dubnium",105,7,5],["Sg","Seaborgium",106,7,6],["Bh","Bohrium",107,7,7],["Hs","Hassium",108,7,8],["Mt","Meitnerium",109,7,9],["Ds","Darmstadtium",110,7,10],["Rg","Röntgenium",111,7,11],["Cn","Copernicium",112,7,12],["Nh","Nihonium",113,7,13],["Fl","Flerovium",114,7,14],["Mc","Moscovium",115,7,15],["Lv","Livermorium",116,7,16],["Ts","Tennessine",117,7,17],["Og","Oganesson",118,7,18],
+      ["Ce","Cerium",58,8,4],["Pr","Praseodymium",59,8,5],["Nd","Neodymium",60,8,6],["Pm","Promethium",61,8,7],["Sm","Samarium",62,8,8],["Eu","Europium",63,8,9],["Gd","Gadolinium",64,8,10],["Tb","Terbium",65,8,11],["Dy","Dysprosium",66,8,12],["Ho","Holmium",67,8,13],["Er","Erbium",68,8,14],["Tm","Thulium",69,8,15],["Yb","Ytterbium",70,8,16],["Lu","Lutetium",71,8,17],
+      ["Th","Thorium",90,9,4],["Pa","Protactinium",91,9,5],["U","Uranium",92,9,6],["Np","Neptunium",93,9,7],["Pu","Plutonium",94,9,8],["Am","Americium",95,9,9],["Cm","Curium",96,9,10],["Bk","Berkelium",97,9,11],["Cf","Californium",98,9,12],["Es","Einsteinium",99,9,13],["Fm","Fermium",100,9,14],["Md","Mendelevium",101,9,15],["No","Nobelium",102,9,16],["Lr","Lawrencium",103,9,17],
+    ];
+
+    let idx = 0;
+    let mode = 'daughter';
+    let feedback = null;
+    let showSolution = false;
+    let score = { correct: 0, total: 0 };
+
+    function groupColor(Z) {
+      if ([2,10,18,36,54,86,118].includes(Z)) return '#a5f3fc';
+      if ([1,3,11,19,37,55,87].includes(Z)) return '#fde68a';
+      if ([4,12,20,38,56,88].includes(Z)) return '#fca5a5';
+      if (Z >= 57 && Z <= 71) return '#d8b4fe';
+      if (Z >= 89 && Z <= 103) return '#f9a8d4';
+      if ((Z >= 21 && Z <= 30) || (Z >= 39 && Z <= 48) || (Z >= 72 && Z <= 80) || Z >= 104) return '#6ee7b7';
+      return '#bfdbfe';
+    }
+
+    function givenNuclideHTML(m, z, sym, cls) {
+      return `
+        <div class="nuclide-given ${cls}">
+          <div class="nuclide-nums"><span>${m}</span><span>${z}</span></div>
+          <span class="nuclide-sym">${sym}</span>
+        </div>`;
+    }
+
+    function updateScoreUI() {
+      const pct = score.total > 0 ? ` (${Math.round((score.correct / score.total) * 100)}%)` : '';
+      document.getElementById('score-pill').innerHTML = `Score: <span>${score.correct} / ${score.total}${pct}</span>`;
+    }
+
+    function resetCurrent() {
+      feedback = null;
+      showSolution = false;
+      mode = Math.random() < 0.5 ? 'daughter' : 'radiation';
+      renderAll();
+    }
+
+    function goRandom() {
+      let r;
+      do {
+        r = Math.floor(Math.random() * decayEquations.length);
+      } while (decayEquations.length > 1 && r === idx);
+      idx = r;
+      document.getElementById('eq-select').value = idx;
+      resetCurrent();
+    }
+
+    function renderAll() {
+      const eq = decayEquations[idx];
+
+      // Badge
+      const badge = document.getElementById('mode-badge');
+      badge.className = 'mode-badge ' + (mode === 'daughter' ? 'mode-daughter' : 'mode-radiation');
+      badge.textContent = mode === 'daughter' ? '🔬 Vul het dochterisotoop in' : '⚡ Vul de straling in';
+
+      // Vergelijking
+      const parentHTML = givenNuclideHTML(eq.parent.mass, eq.parent.atomic, eq.parent.element, 'nuclide-parent');
+      let daughterHTML, radHTML;
+
+      if (mode === 'daughter') {
+        daughterHTML = `
+          <div class="nuclide-input-wrap">
+            <div class="nuclide-input-nums">
+              <input id="inp-mass" type="text" inputmode="numeric" placeholder="A" aria-label="Massagetal A" />
+              <input id="inp-atomic" type="text" inputmode="numeric" placeholder="Z" aria-label="Atoomnummer Z" />
+            </div>
+            <input id="inp-el" class="el-input" type="text" placeholder="El" aria-label="Elementsymbool" />
+          </div>`;
+        radHTML = givenNuclideHTML(eq.radiationMass, eq.radiationAtomic, eq.radiationSymbol, 'nuclide-rad');
+      } else {
+        daughterHTML = givenNuclideHTML(eq.daughter.mass, eq.daughter.atomic, eq.daughter.element, 'nuclide-daughter');
+        radHTML = `
+          <div class="nuclide-input-wrap">
+            <div class="nuclide-input-nums">
+              <input id="inp-mass" type="text" inputmode="numeric" placeholder="A" aria-label="Massagetal straling" />
+              <input id="inp-atomic" type="text" inputmode="numeric" placeholder="Z" aria-label="Atoomnummer straling" />
+            </div>
+            <select id="inp-rad" class="rad-select" aria-label="Stralingstype">
+              <option value="">Type</option>
+              <option value="α">α</option>
+              <option value="β⁻">β⁻</option>
+            </select>
+          </div>`;
+      }
+
+      document.getElementById('equation-row').innerHTML = `
+        ${parentHTML}
+        <span class="eq-op">→</span>
+        ${daughterHTML}
+        <span class="eq-op">+</span>
+        ${radHTML}`;
+
+      // Filter alleen cijfers en minteken in A en Z
+      ['inp-mass', 'inp-atomic'].forEach(id => {
+        const el = document.getElementById(id);
+        el.addEventListener('input', () => {
+          el.value = el.value.replace(/[^0-9-]/g, '');
+        });
+      });
+
+      // Legenda vergelijking
+      document.getElementById('eq-legend').innerHTML = `
+        <span><i class="swatch" style="background:#dbeafe;border:1px solid #93c5fd;"></i>Moederisotoop (gegeven)</span>
+        ${mode === 'daughter'
+          ? '<span><i class="swatch" style="background:#fef3c7;border:1px solid #fcd34d;"></i>Straling (gegeven)</span>'
+          : '<span><i class="swatch" style="background:#d1fae5;border:1px solid #6ee7b7;"></i>Dochterisotoop (gegeven)</span>'}
+        <span><i class="swatch" style="background:#ffffff;border:1.5px dashed #94a3b8;"></i>Invullen</span>`;
+
+      // Knoppen
+      document.getElementById('btn-check').disabled = !!feedback;
+      document.getElementById('btn-next').style.display = feedback ? 'inline-block' : 'none';
+      document.getElementById('btn-sol').textContent = showSolution ? '🙈 Verberg antwoord' : '👁 Toon antwoord';
+
+      // Hints, oplossing, feedback leegmaken
+      document.getElementById('hints-area').innerHTML = '';
+      document.getElementById('solution-area').innerHTML = '';
+      document.getElementById('feedback-area').innerHTML = '';
+
+      renderSolution();
+      renderPeriodicTable();
+
+      const firstInput = document.getElementById('inp-mass');
+      if (firstInput) firstInput.focus();
+    }
+
+    function checkAnswer() {
+      if (feedback) return;
+      const eq = decayEquations[idx];
+      const massVal = document.getElementById('inp-mass').value.trim();
+      const atomicVal = document.getElementById('inp-atomic').value.trim();
+
+      let correct, details;
+      if (mode === 'daughter') {
+        const elVal = document.getElementById('inp-el').value.trim();
+        const massOk = parseInt(massVal, 10) === eq.daughter.mass;
+        const atomicOk = parseInt(atomicVal, 10) === eq.daughter.atomic;
+        const elementOk = elVal.toLowerCase() === eq.daughter.element.toLowerCase();
+        correct = massOk && atomicOk && elementOk;
+        details = { massOk, atomicOk, elementOk, massVal, atomicVal, elVal };
+      } else {
+        const radVal = document.getElementById('inp-rad').value;
+        const massOk = parseInt(massVal, 10) === eq.radiationMass;
+        const atomicOk = parseInt(atomicVal, 10) === eq.radiationAtomic;
+        const typeOk = radVal === eq.radiationSymbol;
+        correct = massOk && atomicOk && typeOk;
+        details = { massOk, atomicOk, typeOk, massVal, atomicVal, radVal };
+      }
+
+      feedback = { correct, details };
+      score.total += 1;
+      if (correct) score.correct += 1;
+      updateScoreUI();
+
+      document.getElementById('btn-check').disabled = true;
+      document.getElementById('btn-next').style.display = 'inline-block';
+
+      if (!correct) {
+        const hintA = mode === 'daughter'
+          ? `${eq.parent.mass} − ${eq.radiationMass} = ${eq.parent.mass - eq.radiationMass}`
+          : `${eq.parent.mass} − ${eq.daughter.mass} = ${eq.parent.mass - eq.daughter.mass}`;
+        const hintZ = mode === 'daughter'
+          ? `${eq.parent.atomic} − (${eq.radiationAtomic}) = ${eq.parent.atomic - eq.radiationAtomic}`
+          : `${eq.parent.atomic} − ${eq.daughter.atomic} = ${eq.parent.atomic - eq.daughter.atomic}`;
+
+        document.getElementById('hints-area').innerHTML = `
+          <div class="hints-grid">
+            <div class="hint-card"><strong>Massagetal (A):</strong><br>💡 ${hintA}</div>
+            <div class="hint-card"><strong>Atoomnummer (Z):</strong><br>💡 ${hintZ}</div>
+          </div>`;
+      }
+
+      let fbHTML = `<div class="feedback-box ${correct ? 'ok' : 'err'}">
+        <strong>${correct ? 'Correct! Goed gedaan! 🎉' : 'Nog niet helemaal goed.'}</strong>`;
+
+      if (!correct) {
+        fbHTML += '<ul>';
+        if (mode === 'daughter') {
+          if (!details.massOk)    fbHTML += `<li>Massagetal: jij vulde <strong>${details.massVal || '–'}</strong> in, correct is <strong>${eq.daughter.mass}</strong></li>`;
+          if (!details.atomicOk)  fbHTML += `<li>Atoomnummer: jij vulde <strong>${details.atomicVal || '–'}</strong> in, correct is <strong>${eq.daughter.atomic}</strong></li>`;
+          if (!details.elementOk) fbHTML += `<li>Element: jij vulde <strong>${details.elVal || '–'}</strong> in, correct is <strong>${eq.daughter.element}</strong></li>`;
+        } else {
+          if (!details.massOk)   fbHTML += `<li>Massagetal: jij vulde <strong>${details.massVal || '–'}</strong> in, correct is <strong>${eq.radiationMass}</strong></li>`;
+          if (!details.atomicOk) fbHTML += `<li>Atoomnummer: jij vulde <strong>${details.atomicVal || '–'}</strong> in, correct is <strong>${eq.radiationAtomic}</strong></li>`;
+          if (!details.typeOk)   fbHTML += `<li>Stralingstype: jij koos <strong>${details.radVal || '–'}</strong>, correct is <strong>${eq.radiationSymbol}</strong></li>`;
+        }
+        fbHTML += '</ul>';
+      }
+      fbHTML += '</div>';
+      document.getElementById('feedback-area').innerHTML = fbHTML;
+
+      renderPeriodicTable();
+    }
+
+    function toggleSolution() {
+      showSolution = !showSolution;
+      document.getElementById('btn-sol').textContent = showSolution ? '🙈 Verberg antwoord' : '👁 Toon antwoord';
+      renderSolution();
+      renderPeriodicTable();
+    }
+
+    function renderSolution() {
+      const area = document.getElementById('solution-area');
+      if (!showSolution) {
+        area.innerHTML = '';
+        return;
+      }
+      const eq = decayEquations[idx];
+      const expl = mode === 'daughter'
+        ? `A: ${eq.parent.mass} − ${eq.radiationMass} = <strong>${eq.daughter.mass}</strong> &nbsp;|&nbsp; Z: ${eq.parent.atomic} − (${eq.radiationAtomic}) = <strong>${eq.daughter.atomic}</strong> &nbsp;|&nbsp; Element: <strong>${eq.daughter.element}</strong>`
+        : `A: ${eq.parent.mass} − ${eq.daughter.mass} = <strong>${eq.radiationMass}</strong> &nbsp;|&nbsp; Z: ${eq.parent.atomic} − ${eq.daughter.atomic} = <strong>${eq.radiationAtomic}</strong> &nbsp;|&nbsp; Straling: <strong>${eq.radiationSymbol}</strong>`;
+
+      area.innerHTML = `
+        <div class="solution-box">
+          <div><strong>✏️ Juiste antwoord:</strong></div>
+          <div class="solution-eq">
+            <sup>${eq.parent.mass}</sup><sub>${eq.parent.atomic}</sub>${eq.parent.element} →
+            <sup>${eq.daughter.mass}</sup><sub>${eq.daughter.atomic}</sub>${eq.daughter.element} +
+            <sup>${eq.radiationMass}</sup><sub>${eq.radiationAtomic}</sub>${eq.radiationSymbol}
+          </div>
+          <div>${expl}</div>
+        </div>`;
+    }
+
+    function renderPeriodicTable() {
+      const eq = decayEquations[idx];
+      const showDaughterHl = mode === 'radiation' || !!feedback || showSolution;
+
+      const makeCell = (el) => {
+        const isParent = el[0] === eq.parent.element;
+        const isDaughter = showDaughterHl && el[0] === eq.daughter.element;
+        const hlCls = isParent ? 'hl-parent' : (isDaughter ? 'hl-daughter' : '');
+        return `
+          <div class="pt-cell ${hlCls}"
+               style="background:${groupColor(el[2])};"
+               data-tip="${el[2]} — ${el[0]} — ${el[1]}">
+            <span class="z">${el[2]}</span>
+            <span class="s">${el[0]}</span>
+          </div>`;
+      };
+
+      let gridHTML = '<div class="pt-grid">';
+      for (let p = 1; p <= 7; p++) {
+        for (let g = 1; g <= 18; g++) {
+          const el = elements.find(e => e[3] === p && e[4] === g);
+          if (!el && ((p === 6 && g === 3) || (p === 7 && g === 3))) {
+            gridHTML += `<div class="pt-placeholder" style="background:${p === 6 ? '#d8b4fe' : '#f9a8d4'};">${p === 6 ? '57-71' : '89-103'}</div>`;
+          } else if (!el) {
+            gridHTML += '<div></div>';
+          } else {
+            gridHTML += makeCell(el);
+          }
+        }
+      }
+      gridHTML += '</div>';
+
+      // Lanthaniden en actiniden
+      [8, 9].forEach(p => {
+        gridHTML += '<div class="pt-grid" style="margin-top:3px;">';
+        gridHTML += '<div style="grid-column:1 / 4;"></div>';
+        elements.filter(e => e[3] === p).forEach(el => {
+          gridHTML += makeCell(el);
+        });
+        gridHTML += '</div>';
+      });
+
+      const container = document.getElementById('pt-container');
+      container.innerHTML = gridHTML;
+
+      const tipBox = document.getElementById('pt-tooltip');
+      container.querySelectorAll('.pt-cell').forEach(cell => {
+        cell.addEventListener('mouseenter', () => {
+          tipBox.textContent = cell.dataset.tip;
+          tipBox.style.display = 'block';
+        });
+        cell.addEventListener('mouseleave', () => {
+          tipBox.style.display = 'none';
+        });
+      });
+    }
+
+    // Dropdown vullen
+    const selectEl = document.getElementById('eq-select');
+    decayEquations.forEach((eq, i) => {
+      const opt = document.createElement('option');
+      opt.value = i;
+      opt.textContent = eq.name;
+      selectEl.appendChild(opt);
+    });
+    selectEl.addEventListener('change', (e) => {
+      idx = Number(e.target.value);
+      resetCurrent();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        if (!feedback) checkAnswer();
+        else goRandom();
+      }
+    });
+
+    resetCurrent();
+  </script>
+</body>
+</html>
