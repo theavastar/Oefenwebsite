@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Radioactief verval oefenen — NaSk</title>
+  <style>
+    :root {
+      --bg-blue: #1e78b8;
+      --header-blue: #166299;
+      --tile-color: #0d9488;
+      --tile-bg: #ccfbf1;
+      --success: #10b981;
+      --success-bg: #d1fae5;
+      --success-text: #065f46;
+      --danger: #ef4444;
+      --danger-bg: #fee2e2;
+      --danger-text: #991b1b;
+      --text-main: #1e293b;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --bg-soft: #f8fafc;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-blue);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Bovenbalk in stijl van de hoofdpagina */
+    .topbar {
+      background-color: var(--header-blue);
+      padding: 0.85rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+    }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      background-color: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding: 0.45rem 0.9rem;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      transition: background-color 0.15s ease;
+    }
+
+    .back-btn:hover {
+      background-color: rgba(255, 255, 255, 0.28);
+    }
+
+    .topbar-title {
+      color: rgba(255, 255, 255, 0.9);
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+
+    /* Hoofdcontainer */
+    .main-wrapper {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 1.5rem 1rem 2.5rem;
+    }
+
+    .container {
+      background: #ffffff;
+      padding: 1.75rem;
+      border-radius: 12px;
+      border-top: 4px solid var(--tile-color);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+      max-width: 920px;
+      width: 100%;
+    }
+
+    .header-center {
+      text-align: center;
+      margin-bottom: 1.25rem;
+    }
+
+    .category-tag {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--tile-color);
+      background-color: var(--tile-bg);
+      padding: 0.2rem 0.6rem;
+      border-radius: 5px;
+      margin-bottom: 0.45rem;
+    }
+
+    h1 {
+      color: var(--text-main);
+      font-size: 1.45rem;
+      margin-bottom: 0.2rem;
+    }
+
+    .subtitle {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    /* Scorebord */
+    .score-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.65rem;
+      max-width: 480px;
+      margin: 0 auto 1.25rem;
+    }
+
+    .score-card {
+      background-color: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.6rem 0.75rem;
+      text-align: center;
+    }
+
+    .score-val {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .score-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    /* Vervalvergelijking */
+    .equation-card {
+      background-color: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.35rem 1.25rem;
+      margin-bottom: 1.25rem;
+      text-align: center;
+    }
+
+    .eq-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 1rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .equation {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .eq-element {
+      text-align: center;
+    }
+
+    .eq-box {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 68px;
+      height: 68px;
+      border-radius: 9px;
+      border: 1.5px solid #cbd5e1;
+      background-color: #ffffff;
+      position: relative;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    }
+
+    .eq-box.unknown {
+      background-color: #fef3c7;
+      border: 2px dashed #d97706;
+    }
+
+    .eq-box.correct {
+      background-color: var(--success-bg);
+      border: 2px solid var(--success);
+    }
+
+    .eq-symbol {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .eq-massnum {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--tile-color);
+      position: absolute;
+      top: 4px;
+      left: 6px;
+    }
+
+    .eq-atomnum {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      position: absolute;
+      bottom: 4px;
+      left: 6px;
+    }
+
+    .eq-name {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-top: 0.35rem;
+    }
+
+    .eq-arrow {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      padding-bottom: 1.2rem;
+    }
+
+    .eq-plus {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      padding-bottom: 1.2rem;
+    }
+
+    .eq-question {
+      font-size: 1.55rem;
+      color: #b45309;
+      font-weight: 800;
+    }
+
+    .decay-badge {
+      display: inline-block;
+      padding: 0.15rem 0.5rem;
+      border-radius: 5px;
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+
+    .decay-alpha {
+      background-color: #e0f2fe;
+      color: #0369a1;
+    }
+
+    .decay-beta {
+      background-color: #d1fae5;
+      color: #065f46;
+    }
+
+    /* Feedback & volgende knop */
+    .feedback {
+      text-align: center;
+      font-size: 0.94rem;
+      font-weight: 600;
+      margin-top: 1rem;
+      padding: 0.7rem 1rem;
+      border-radius: 8px;
+      display: none;
+    }
+
+    .feedback.correct {
+      display: block;
+      background-color: var(--success-bg);
+      color: var(--success-text);
+      border: 1px solid #a7f3d0;
+    }
+
+    .feedback.wrong {
+      display: block;
+      background-color: var(--danger-bg);
+      color: var(--danger-text);
+      border: 1px solid #fecaca;
+    }
+
+    .next-btn {
+      display: block;
+      margin: 0.9rem auto 0;
+      padding: 0.72rem 1.6rem;
+      border-radius: 8px;
+      border: none;
+      background-color: #2563eb;
+      color: #ffffff;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .next-btn:hover {
+      background-color: #1d4ed8;
+    }
+
+    .next-btn:active {
+      transform: scale(0.99);
+    }
+
+    /* Periodiek systeem / Vervalkeuze */
+    .pt-section {
+      margin-top: 0.5rem;
+      text-align: center;
+    }
+
+    .pt-label {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-main);
+      margin-bottom: 0.65rem;
+    }
+
+    .pt-wrap {
+      overflow-x: auto;
+      background-color: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.75rem;
+    }
+
+    .pt-cell {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border-radius: 4px;
+      cursor: pointer;
+      position: relative;
+      border: 1px solid #cbd5e1;
+      background-color: #ffffff;
+      transition: border-color 0.1s ease, background-color 0.1s ease;
+      user-select: none;
+    }
+
+    .pt-cell:hover {
+      border-color: var(--tile-color);
+      background-color: #f1f5f9;
+      z-index: 2;
+    }
+
+    .pt-cell.selected-cell {
+      background-color: #fef3c7;
+      border: 2px solid #d97706;
+      z-index: 3;
+    }
+
+    .pt-cell.correct-cell {
+      background-color: var(--success-bg);
+      border: 2px solid var(--success);
+    }
+
+    .pt-cell.wrong-cell {
+      background-color: var(--danger-bg);
+      border: 2px solid var(--danger);
+    }
+
+    .pt-sym {
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.1;
+    }
+
+    .pt-num {
+      color: var(--text-muted);
+      line-height: 1;
+    }
+
+    .decay-type-selector {
+      display: flex;
+      gap: 0.75rem;
+      justify-content: center;
+      margin-top: 0.5rem;
+    }
+
+    .decay-btn {
+      padding: 0.75rem 1.5rem;
+      border-radius: 9px;
+      border: 2px solid #cbd5e1;
+      background-color: var(--bg-soft);
+      color: var(--text-main);
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .decay-btn:hover {
+      background-color: #ffffff;
+      border-color: var(--tile-color);
+    }
+
+    .decay-btn.selected-alpha {
+      background-color: #e0f2fe;
+      border-color: #0284c7;
+      color: #0369a1;
+    }
+
+    .decay-btn.selected-beta {
+      background-color: var(--success-bg);
+      border-color: var(--success);
+      color: var(--success-text);
+    }
+
+    .hint-text {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      text-align: center;
+      margin-top: 0.65rem;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <a href="index.html" class="back-btn">← Alle oefeningen</a>
+    <span class="topbar-title">Oefenprogramma's NaSk</span>
+  </header>
+
+  <main class="main-wrapper">
+    <div class="container">
+      <div class="header-center">
+        <span class="category-tag">Interactieve applicaties · Atoombouw &amp; Straling</span>
+        <h1>Radioactief verval</h1>
+        <p class="subtitle">Bepaal het missende onderdeel van de vervalvergelijking</p>
+      </div>
+
+      <div class="score-row">
+        <div class="score-card"><div class="score-label">Goed</div><div class="score-val" id="score-good" style="color: var(--success);">0</div></div>
+        <div class="score-card"><div class="score-label">Fout</div><div class="score-val" id="score-wrong" style="color: var(--danger);">0</div></div>
+        <div class="score-card"><div class="score-label">Vraag</div><div class="score-val" id="score-q" style="color: var(--tile-color);">1</div></div>
+      </div>
+
+      <div class="equation-card">
+        <div class="eq-label">Vervalvergelijking — vul het vraagteken aan</div>
+        <div class="equation" id="equation-display"></div>
+        <div class="feedback" id="feedback"></div>
+        <button type="button" class="next-btn" id="next-btn" style="display:none">Volgende vraag →</button>
+      </div>
+
+      <div class="pt-section" id="pt-section"></div>
+    </div>
+  </main>
+
+  <script>
+    const ELEMENTS = [
+      null,
+      {s:'H',n:'Waterstof'},{s:'He',n:'Helium'},{s:'Li',n:'Lithium'},{s:'Be',n:'Beryllium'},
+      {s:'B',n:'Boor'},{s:'C',n:'Koolstof'},{s:'N',n:'Stikstof'},{s:'O',n:'Zuurstof'},
+      {s:'F',n:'Fluor'},{s:'Ne',n:'Neon'},{s:'Na',n:'Natrium'},{s:'Mg',n:'Magnesium'},
+      {s:'Al',n:'Aluminium'},{s:'Si',n:'Silicium'},{s:'P',n:'Fosfor'},{s:'S',n:'Zwavel'},
+      {s:'Cl',n:'Chloor'},{s:'Ar',n:'Argon'},{s:'K',n:'Kalium'},{s:'Ca',n:'Calcium'},
+      {s:'Sc',n:'Scandium'},{s:'Ti',n:'Titanium'},{s:'V',n:'Vanadium'},{s:'Cr',n:'Chroom'},
+      {s:'Mn',n:'Mangaan'},{s:'Fe',n:'IJzer'},{s:'Co',n:'Kobalt'},{s:'Ni',n:'Nikkel'},
+      {s:'Cu',n:'Koper'},{s:'Zn',n:'Zink'},{s:'Ga',n:'Gallium'},{s:'Ge',n:'Germanium'},
+      {s:'As',n:'Arseen'},{s:'Se',n:'Seleen'},{s:'Br',n:'Broom'},{s:'Kr',n:'Krypton'},
+      {s:'Rb',n:'Rubidium'},{s:'Sr',n:'Strontium'},{s:'Y',n:'Yttrium'},{s:'Zr',n:'Zirkonium'},
+      {s:'Nb',n:'Niobium'},{s:'Mo',n:'Molybdeen'},{s:'Tc',n:'Technetium'},{s:'Ru',n:'Ruthenium'},
+      {s:'Rh',n:'Rhodium'},{s:'Pd',n:'Palladium'},{s:'Ag',n:'Zilver'},{s:'Cd',n:'Cadmium'},
+      {s:'In',n:'Indium'},{s:'Sn',n:'Tin'},{s:'Sb',n:'Antimoon'},{s:'Te',n:'Telluur'},
+      {s:'I',n:'Jood'},{s:'Xe',n:'Xenon'},{s:'Cs',n:'Cesium'},{s:'Ba',n:'Barium'},
+      {s:'La',n:'Lanthaan'},{s:'Ce',n:'Cerium'},{s:'Pr',n:'Praseodymium'},{s:'Nd',n:'Neodymium'},
+      {s:'Pm',n:'Promethium'},{s:'Sm',n:'Samarium'},{s:'Eu',n:'Europium'},{s:'Gd',n:'Gadolinium'},
+      {s:'Tb',n:'Terbium'},{s:'Dy',n:'Dysprosium'},{s:'Ho',n:'Holmium'},{s:'Er',n:'Erbium'},
+      {s:'Tm',n:'Thulium'},{s:'Yb',n:'Ytterbium'},{s:'Lu',n:'Lutetium'},{s:'Hf',n:'Hafnium'},
+      {s:'Ta',n:'Tantaal'},{s:'W',n:'Wolfraam'},{s:'Re',n:'Rhenium'},{s:'Os',n:'Osmium'},
+      {s:'Ir',n:'Iridium'},{s:'Pt',n:'Platina'},{s:'Au',n:'Goud'},{s:'Hg',n:'Kwik'},
+      {s:'Tl',n:'Thallium'},{s:'Pb',n:'Lood'},{s:'Bi',n:'Bismut'},{s:'Po',n:'Polonium'},
+      {s:'At',n:'Astatine'},{s:'Rn',n:'Radon'},{s:'Fr',n:'Francium'},{s:'Ra',n:'Radium'},
+      {s:'Ac',n:'Actinium'},{s:'Th',n:'Thorium'},{s:'Pa',n:'Protactinium'},{s:'U',n:'Uraan'},
+      {s:'Np',n:'Neptunium'},{s:'Pu',n:'Plutonium'},{s:'Am',n:'Americium'},{s:'Cm',n:'Curium'},
+      {s:'Bk',n:'Berkelium'},{s:'Cf',n:'Californium'},{s:'Es',n:'Einsteinium'},{s:'Fm',n:'Fermium'}
+    ];
+
+    const DECAY_EXERCISES = [
+      {parent:{z:92,a:238},type:'alpha',product:{z:90,a:234}},
+      {parent:{z:88,a:226},type:'alpha',product:{z:86,a:222}},
+      {parent:{z:84,a:210},type:'alpha',product:{z:82,a:206}},
+      {parent:{z:86,a:222},type:'alpha',product:{z:84,a:218}},
+      {parent:{z:90,a:232},type:'alpha',product:{z:88,a:228}},
+      {parent:{z:94,a:239},type:'alpha',product:{z:92,a:235}},
+      {parent:{z:83,a:210},type:'beta',product:{z:84,a:210}},
+      {parent:{z:90,a:234},type:'beta',product:{z:91,a:234}},
+      {parent:{z:82,a:210},type:'beta',product:{z:83,a:210}},
+      {parent:{z:38,a:90},type:'beta',product:{z:39,a:90}},
+      {parent:{z:55,a:137},type:'beta',product:{z:56,a:137}},
+      {parent:{z:11,a:24},type:'beta',product:{z:12,a:24}},
+      {parent:{z:19,a:40},type:'beta',product:{z:20,a:40}},
+      {parent:{z:82,a:214},type:'beta',product:{z:83,a:214}},
+      {parent:{z:83,a:214},type:'alpha',product:{z:81,a:210}},
+      {parent:{z:91,a:234},type:'beta',product:{z:92,a:234}},
+    ];
+
+    const QUESTION_TYPES = ['product','parent','decay_type'];
+
+    let state = {
+      good: 0, wrong: 0, qNum: 1,
+      ex: null, qt: null,
+      answered: false, selectedZ: null, selectedDecay: null
+    };
+
+    function getEl(z) { return ELEMENTS[z] || {s:'?',n:'?'}; }
+
+    function pickExercise() {
+      const ex = DECAY_EXERCISES[Math.floor(Math.random() * DECAY_EXERCISES.length)];
+      const qt = QUESTION_TYPES[Math.floor(Math.random() * QUESTION_TYPES.length)];
+      return {ex, qt};
+    }
+
+    function renderEquation() {
+      const {ex, qt} = state;
+      const parent = getEl(ex.parent.z);
+      const product = getEl(ex.product.z);
+      const alphaEl = {s:'α', a:4, z:2};
+      const betaEl = {s:'β⁻', a:0, z:-1};
+      const particle = ex.type === 'alpha' ? alphaEl : betaEl;
+
+      const makeBox = (sym, mass, num, label, isUnknown) => {
+        if(isUnknown) {
+          return `<div class="eq-element">
+            <div class="eq-box unknown" id="unknown-box"><span class="eq-question">?</span></div>
+            <div class="eq-name">${label}</div>
+          </div>`;
+        }
+        return `<div class="eq-element">
+          <div class="eq-box">
+            <span class="eq-massnum">${mass}</span>
+            <span class="eq-symbol">${sym}</span>
+            <span class="eq-atomnum">${num}</span>
+          </div>
+          <div class="eq-name">${label}</div>
+        </div>`;
+      };
+
+      const makeParticleBox = (isUnknown) => {
+        if(isUnknown) {
+          return `<div class="eq-element">
+            <div class="eq-box unknown" id="unknown-box"><span class="eq-question">?</span></div>
+            <div class="eq-name">vervaltype</div>
+          </div>`;
+        }
+        const decayClass = ex.type === 'alpha' ? 'decay-alpha' : 'decay-beta';
+        return `<div class="eq-element">
+          <div class="eq-box">
+            <span class="eq-massnum">${particle.a}</span>
+            <span class="eq-symbol" style="font-size:1.1rem">${particle.s}</span>
+            <span class="eq-atomnum">${particle.z}</span>
+          </div>
+          <div class="eq-name"><span class="decay-badge ${decayClass}">${ex.type}verval</span></div>
+        </div>`;
+      };
+
+      let parentBox, productBox, particleBox;
+      if(qt === 'product') {
+        parentBox = makeBox(parent.s, ex.parent.a, ex.parent.z, parent.n, false);
+        particleBox = makeParticleBox(false);
+        productBox = makeBox('?','?','?','dochternuclide', true);
+      } else if(qt === 'parent') {
+        parentBox = makeBox('?','?','?','moedernuclide', true);
+        particleBox = makeParticleBox(false);
+        productBox = makeBox(product.s, ex.product.a, ex.product.z, product.n, false);
+      } else {
+        parentBox = makeBox(parent.s, ex.parent.a, ex.parent.z, parent.n, false);
+        particleBox = makeParticleBox(true);
+        productBox = makeBox(product.s, ex.product.a, ex.product.z, product.n, false);
+      }
+
+      document.getElementById('equation-display').innerHTML =
+        parentBox + `<div class="eq-arrow">→</div>` + productBox + `<div class="eq-plus">+</div>` + particleBox;
+    }
+
+    function renderPeriodicTable() {
+      const ptSection = document.getElementById('pt-section');
+      const {ex, qt} = state;
+
+      if(qt === 'decay_type') {
+        ptSection.innerHTML = `
+          <div class="pt-label">Welk type verval is dit?</div>
+          <div class="decay-type-selector">
+            <button type="button" class="decay-btn" id="btn-alpha" onclick="selectDecay('alpha')">α Alfaverval</button>
+            <button type="button" class="decay-btn" id="btn-beta" onclick="selectDecay('beta')">β Bètaverval</button>
+          </div>
+          <div class="hint-text">α-verval: massagetal −4, atoomnummer −2 &nbsp;|&nbsp; β-verval: massagetal gelijk, atoomnummer +1</div>`;
+        return;
+      }
+
+      let targetZ;
+      if(qt === 'product') { targetZ = ex.product.z; }
+      else { targetZ = ex.parent.z; }
+
+      const hint = qt === 'product'
+        ? (ex.type === 'alpha' ? `Tip: atoomnummer = ${ex.parent.z} − 2 = ${ex.parent.z-2}, massagetal = ${ex.parent.a} − 4 = ${ex.parent.a-4}` : `Tip: atoomnummer = ${ex.parent.z} + 1 = ${ex.parent.z+1}, massagetal = ${ex.parent.a}`)
+        : (ex.type === 'alpha' ? `Tip: atoomnummer = ${ex.product.z} + 2 = ${ex.product.z+2}, massagetal = ${ex.product.a} + 4 = ${ex.product.a+4}` : `Tip: atoomnummer = ${ex.product.z} − 1 = ${ex.product.z-1}, massagetal = ${ex.product.a}`);
+
+      const layout = [
+        [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2],
+        [3,4,0,0,0,0,0,0,0,0,0,0,5,6,7,8,9,10],
+        [11,12,0,0,0,0,0,0,0,0,0,0,13,14,15,16,17,18],
+        [19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36],
+        [37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54],
+        [55,56,0,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86],
+        [87,88,0,104,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+      ];
+      const lanthanides = [57,58,59,60,61,62,63,64,65,66,67,68,69,70,71];
+      const actinides   = [89,90,91,92,93,94,95,96,97,98,99,100];
+
+      const cellSize = Math.min(44, Math.max(32, Math.floor((Math.min(860, window.innerWidth - 70)) / 18)));
+
+      const cellHtml = (z) => {
+        if(!z || z > 100) return `<div style="width:${cellSize}px;height:${cellSize}px"></div>`;
+        const el = ELEMENTS[z]; if(!el) return `<div style="width:${cellSize}px;height:${cellSize}px"></div>`;
+        let cls = 'pt-cell available';
+        if(state.answered && z === targetZ) cls = 'pt-cell correct-cell';
+        else if(!state.answered && state.selectedZ === z) cls = 'pt-cell selected-cell';
+        else if(state.answered && state.selectedZ === z && z !== targetZ) cls = 'pt-cell wrong-cell';
+        return `<div class="${cls}" style="width:${cellSize}px;height:${cellSize}px" onclick="selectElement(${z},${targetZ})" title="${el.n} (Z=${z})">
+          <span class="pt-sym" style="font-size:${Math.max(9,cellSize*0.28)}px">${el.s}</span>
+          <span class="pt-num" style="font-size:${Math.max(7,cellSize*0.21)}px">${z}</span>
+        </div>`;
+      };
+
+      let html = `<div class="pt-label">Klik op het juiste element in het periodiek systeem</div>`;
+      html += `<div class="pt-wrap"><div style="display:inline-block">`;
+      html += `<div style="display:grid;grid-template-columns:repeat(18,${cellSize}px);gap:2px;margin-bottom:4px">`;
+      for(let r=0;r<7;r++) for(let c=0;c<18;c++) html += cellHtml(layout[r][c]);
+      html += `</div>`;
+      html += `<div style="display:grid;grid-template-columns:repeat(18,${cellSize}px);gap:2px;margin-bottom:2px">`;
+      html += `<div></div><div></div><div style="font-size:10px;font-weight:700;color:#64748b;display:flex;align-items:center;justify-content:center">La</div>`;
+      lanthanides.forEach(z => html += cellHtml(z));
+      html += `</div>`;
+      html += `<div style="display:grid;grid-template-columns:repeat(18,${cellSize}px);gap:2px">`;
+      html += `<div></div><div></div><div style="font-size:10px;font-weight:700;color:#64748b;display:flex;align-items:center;justify-content:center">Ac</div>`;
+      actinides.forEach(z => html += cellHtml(z));
+      html += `</div></div></div>`;
+      html += `<div class="hint-text">${hint}</div>`;
+      ptSection.innerHTML = html;
+    }
+
+    function selectElement(z, targetZ) {
+      if(state.answered) return;
+      state.selectedZ = z;
+      const fb = document.getElementById('feedback');
+      const el = ELEMENTS[z];
+      if(z === targetZ) {
+        state.good++; state.answered = true;
+        document.getElementById('score-good').textContent = state.good;
+        fb.textContent = `Correct! ${el.n} (${el.s}) is het juiste antwoord.`;
+        fb.className = 'feedback correct';
+        document.getElementById('next-btn').style.display = 'block';
+        updateEquationBoxResult();
+      } else {
+        state.wrong++;
+        document.getElementById('score-wrong').textContent = state.wrong;
+        fb.textContent = `Helaas, ${el.n} (${el.s}) is niet correct. Probeer opnieuw!`;
+        fb.className = 'feedback wrong';
+      }
+      renderPeriodicTable();
+    }
+
+    function selectDecay(type) {
+      if(state.answered) return;
+      state.selectedDecay = type;
+      const fb = document.getElementById('feedback');
+      if(type === state.ex.type) {
+        state.good++; state.answered = true;
+        document.getElementById('score-good').textContent = state.good;
+        fb.textContent = `Correct! Dit is inderdaad ${type === 'alpha' ? 'alfaverval' : 'bètaverval'}.`;
+        fb.className = 'feedback correct';
+        document.getElementById('next-btn').style.display = 'block';
+        document.getElementById('btn-alpha').className = 'decay-btn' + (type === 'alpha' ? ' selected-alpha' : '');
+        document.getElementById('btn-beta').className = 'decay-btn' + (type === 'beta' ? ' selected-beta' : '');
+        updateEquationBoxResult();
+      } else {
+        state.wrong++;
+        document.getElementById('score-wrong').textContent = state.wrong;
+        fb.textContent = `Niet correct. Kijk naar de verandering in massagetal en atoomnummer.`;
+        fb.className = 'feedback wrong';
+      }
+    }
+
+    function updateEquationBoxResult() {
+      const box = document.getElementById('unknown-box');
+      if(!box) return;
+      box.classList.remove('unknown');
+      const {ex, qt} = state;
+      if(qt === 'product') {
+        const el = getEl(ex.product.z);
+        box.innerHTML = `<span class="eq-massnum">${ex.product.a}</span><span class="eq-symbol">${el.s}</span><span class="eq-atomnum">${ex.product.z}</span>`;
+      } else if(qt === 'parent') {
+        const el = getEl(ex.parent.z);
+        box.innerHTML = `<span class="eq-massnum">${ex.parent.a}</span><span class="eq-symbol">${el.s}</span><span class="eq-atomnum">${ex.parent.z}</span>`;
+      } else {
+        const a = ex.type === 'alpha' ? 4 : 0; const z = ex.type === 'alpha' ? 2 : -1;
+        const s = ex.type === 'alpha' ? 'α' : 'β⁻';
+        box.innerHTML = `<span class="eq-massnum">${a}</span><span class="eq-symbol" style="font-size:1.1rem">${s}</span><span class="eq-atomnum">${z}</span>`;
+      }
+      box.classList.add('correct');
+    }
+
+    function nextQuestion() {
+      const {ex, qt} = pickExercise();
+      state.ex = ex; state.qt = qt;
+      state.answered = false; state.selectedZ = null; state.selectedDecay = null;
+      state.qNum++;
+      document.getElementById('score-q').textContent = state.qNum;
+      document.getElementById('feedback').textContent = '';
+      document.getElementById('feedback').className = 'feedback';
+      document.getElementById('next-btn').style.display = 'none';
+      renderEquation();
+      renderPeriodicTable();
+    }
+
+    document.getElementById('next-btn').addEventListener('click', nextQuestion);
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && state.answered) nextQuestion();
+    });
+
+    (function init() {
+      const {ex, qt} = pickExercise();
+      state.ex = ex; state.qt = qt;
+      renderEquation();
+      renderPeriodicTable();
+    })();
+  </script>
+</body>
+</html>
