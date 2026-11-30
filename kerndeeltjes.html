@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Kerndeeltjes oefenen — NaSk</title>
+  <style>
+    :root {
+      --bg-blue: #1e78b8;
+      --header-blue: #166299;
+      --tile-color: #0d9488;
+      --tile-bg: #ccfbf1;
+      --success: #10b981;
+      --success-bg: #d1fae5;
+      --success-text: #065f46;
+      --danger: #ef4444;
+      --danger-bg: #fee2e2;
+      --danger-text: #991b1b;
+      --text-main: #1e293b;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --bg-soft: #f8fafc;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-blue);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Bovenbalk in stijl van de hoofdpagina */
+    .topbar {
+      background-color: var(--header-blue);
+      padding: 0.85rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+    }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      background-color: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding: 0.45rem 0.9rem;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      transition: background-color 0.15s ease;
+    }
+
+    .back-btn:hover {
+      background-color: rgba(255, 255, 255, 0.28);
+    }
+
+    .topbar-title {
+      color: rgba(255, 255, 255, 0.9);
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+
+    /* Hoofdcontainer */
+    .main-wrapper {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 1.5rem 1rem 2.5rem;
+    }
+
+    .container {
+      background: #ffffff;
+      padding: 1.75rem;
+      border-radius: 12px;
+      border-top: 4px solid var(--tile-color);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+      max-width: 780px;
+      width: 100%;
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .category-tag {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--tile-color);
+      background-color: var(--tile-bg);
+      padding: 0.2rem 0.6rem;
+      border-radius: 5px;
+      margin-bottom: 0.45rem;
+    }
+
+    h1 {
+      color: var(--text-main);
+      font-size: 1.45rem;
+      margin-bottom: 0.2rem;
+    }
+
+    .subtitle {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .score-pill {
+      background-color: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.5rem 0.9rem;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text-main);
+      white-space: nowrap;
+    }
+
+    .score-pill span {
+      color: var(--tile-color);
+    }
+
+    /* Niveaukeuze */
+    .level-picker {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+      margin-bottom: 1.35rem;
+    }
+
+    @media (max-width: 580px) {
+      .level-picker {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .lvl-btn {
+      padding: 0.9rem 1rem;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      background-color: var(--bg-soft);
+      color: var(--text-main);
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.15s ease;
+    }
+
+    .lvl-btn:hover {
+      border-color: #94a3b8;
+      background-color: #f1f5f9;
+    }
+
+    .lvl-btn.active {
+      border-color: var(--tile-color);
+      background-color: #f0fdfa;
+    }
+
+    .lvl-btn .lbl {
+      font-size: 0.95rem;
+      font-weight: 700;
+      display: block;
+      margin-bottom: 0.25rem;
+      color: var(--text-main);
+    }
+
+    .lvl-btn.active .lbl {
+      color: var(--tile-color);
+    }
+
+    .lvl-btn .desc {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    /* Elementweergave (Niveau 1) */
+    .el-wrap {
+      background-color: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.35rem;
+      margin-bottom: 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 2.25rem;
+    }
+
+    .el-sym {
+      position: relative;
+      width: 118px;
+      height: 112px;
+      flex-shrink: 0;
+      font-family: Georgia, "Times New Roman", serif;
+    }
+
+    .sym-A {
+      position: absolute;
+      top: 2px;
+      left: 0;
+      font-size: 1.55rem;
+      font-weight: 700;
+      color: var(--tile-color);
+    }
+
+    .sym-Z {
+      position: absolute;
+      bottom: 2px;
+      left: 0;
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .sym-X {
+      position: absolute;
+      right: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 4.1rem;
+      font-weight: 700;
+      line-height: 1;
+      color: var(--text-main);
+    }
+
+    .el-meta .naam {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-bottom: 0.25rem;
+      color: var(--text-main);
+    }
+
+    .el-meta .sub {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    /* Invoervelden */
+    .inputs-box {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      margin-bottom: 1.15rem;
+    }
+
+    .input-row {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .input-row label {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text-main);
+      width: 155px;
+      flex-shrink: 0;
+    }
+
+    .input-row input[type="number"] {
+      width: 110px;
+      font-size: 1.05rem;
+      padding: 0.55rem 0.75rem;
+      border: 2px solid #cbd5e1;
+      border-radius: 8px;
+      background-color: #ffffff;
+      color: var(--text-main);
+      outline: none;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .input-row input[type="number"]:focus {
+      border-color: var(--tile-color);
+    }
+
+    .input-row input.inp-ok {
+      border-color: var(--success) !important;
+      background-color: #ecfdf5 !important;
+      color: var(--success-text);
+      font-weight: 700;
+    }
+
+    .input-row input.inp-err {
+      border-color: var(--danger) !important;
+      background-color: #fef2f2 !important;
+      color: var(--danger-text);
+      font-weight: 700;
+    }
+
+    /* Actieknoppen */
+    .buttons {
+      display: flex;
+      gap: 0.65rem;
+      margin-top: 1rem;
+    }
+
+    .btn-action {
+      font-size: 0.95rem;
+      font-weight: 700;
+      padding: 0.72rem 1.35rem;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn-action:active {
+      transform: scale(0.99);
+    }
+
+    .btn-check {
+      background-color: var(--tile-color);
+      color: #ffffff;
+    }
+
+    .btn-check:hover {
+      background-color: #0f766e;
+    }
+
+    .btn-next {
+      background-color: #2563eb;
+      color: #ffffff;
+    }
+
+    .btn-next:hover {
+      background-color: #1d4ed8;
+    }
+
+    /* Feedback & hints */
+    .feedback {
+      font-size: 0.94rem;
+      font-weight: 600;
+      padding: 0.8rem 1rem;
+      border-radius: 8px;
+      margin-top: 1rem;
+      display: none;
+    }
+
+    .feedback.ok {
+      background-color: var(--success-bg);
+      color: var(--success-text);
+      border: 1px solid #a7f3d0;
+      display: block;
+    }
+
+    .feedback.err {
+      background-color: var(--danger-bg);
+      color: var(--danger-text);
+      border: 1px solid #fecaca;
+      display: block;
+    }
+
+    .hint {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-top: 0.5rem;
+      line-height: 1.5;
+    }
+
+    /* Niveau 2: Info-kaart & Periodiek Systeem */
+    .info-kaart {
+      background-color: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem 1.25rem;
+      margin-bottom: 1.15rem;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.75rem;
+      text-align: center;
+    }
+
+    @media (max-width: 540px) {
+      .info-kaart {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .info-item .lbl {
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--text-muted);
+      margin-bottom: 0.2rem;
+    }
+
+    .info-item .val {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .ps-instruct {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-main);
+      margin-bottom: 0.5rem;
+    }
+
+    .ps-wrap {
+      overflow-x: auto;
+      margin-bottom: 0.5rem;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.75rem;
+      background-color: var(--bg-soft);
+    }
+
+    .ps-grid {
+      display: grid;
+      grid-template-columns: repeat(18, 36px);
+      grid-template-rows: repeat(7, 36px);
+      gap: 3px;
+      width: max-content;
+      margin: 0 auto;
+    }
+
+    .el-cell {
+      width: 36px;
+      height: 36px;
+      border-radius: 5px;
+      border: 1px solid #cbd5e1;
+      background-color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color 0.1s ease, border-color 0.1s ease;
+      user-select: none;
+    }
+
+    .el-cell:hover {
+      background-color: #f1f5f9;
+      border-color: var(--tile-color);
+    }
+
+    .el-cell .z-num {
+      font-size: 8px;
+      color: var(--text-muted);
+      line-height: 1;
+    }
+
+    .el-cell .sym {
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.2;
+      color: var(--text-main);
+    }
+
+    .el-cell.selected {
+      background-color: var(--tile-bg);
+      border: 2px solid var(--tile-color);
+    }
+
+    .el-cell.selected .sym {
+      color: #0f766e;
+    }
+
+    .el-cell.correct-cell {
+      background-color: var(--success-bg);
+      border: 2px solid var(--success);
+    }
+
+    .el-cell.correct-cell .sym {
+      color: var(--success-text);
+    }
+
+    .el-cell.wrong-cell {
+      background-color: var(--danger-bg);
+      border: 2px solid var(--danger);
+    }
+
+    .el-cell.wrong-cell .sym {
+      color: var(--danger-text);
+    }
+
+    .el-cell.inactive {
+      opacity: 0.25;
+      pointer-events: none;
+      cursor: default;
+    }
+
+    .ps-legend {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: 0.35rem;
+      margin-bottom: 0.5rem;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <a href="index.html" class="back-btn">← Alle oefeningen</a>
+    <span class="topbar-title">Oefenprogramma's NaSk</span>
+  </header>
+
+  <main class="main-wrapper">
+    <div class="container">
+      <div class="header-top">
+        <div>
+          <span class="category-tag">Interactieve applicaties · Atoombouw</span>
+          <h1>Kerndeeltjes oefenen</h1>
+          <p class="subtitle">Kies een oefenniveau om te beginnen.</p>
+        </div>
+        <div class="score-pill">Score: <span id="score">0</span> / <span id="total">0</span></div>
+      </div>
+
+      <div class="level-picker">
+        <button type="button" class="lvl-btn active" id="btn-lvl-invullen" onclick="setLevel('invullen')">
+          <span class="lbl">Niveau 1 — Invullen</span>
+          <span class="desc">Je krijgt een element of isotoop te zien. Bereken het aantal protonen, neutronen en elektronen.</span>
+        </button>
+        <button type="button" class="lvl-btn" id="btn-lvl-zoeken" onclick="setLevel('zoeken')">
+          <span class="lbl">Niveau 2 — Zoeken</span>
+          <span class="desc">Je krijgt aantallen deeltjes en een lading. Zoek het bijbehorende element op het periodiek systeem.</span>
+        </button>
+      </div>
+
+      <!-- NIVEAU INVULLEN -->
+      <div id="lvl-invullen">
+        <div class="el-wrap">
+          <div class="el-sym">
+            <span class="sym-A" id="i-A">—</span>
+            <span class="sym-Z" id="i-Z">—</span>
+            <span class="sym-X" id="i-X">?</span>
+          </div>
+          <div class="el-meta">
+            <p class="naam" id="i-naam">—</p>
+            <p class="sub" id="i-sub"></p>
+          </div>
+        </div>
+
+        <div class="inputs-box">
+          <div class="input-row">
+            <label for="ii-p">Protonen (p&#x207A;)</label>
+            <input type="number" id="ii-p" min="0" placeholder="?" />
+          </div>
+          <div class="input-row">
+            <label for="ii-n">Neutronen (n&#x2070;)</label>
+            <input type="number" id="ii-n" min="0" placeholder="?" />
+          </div>
+          <div class="input-row">
+            <label for="ii-e">Elektronen (e&#x207B;)</label>
+            <input type="number" id="ii-e" min="0" placeholder="?" />
+          </div>
+        </div>
+
+        <div class="buttons">
+          <button type="button" class="btn-action btn-check" id="i-btn-check" onclick="invullenControleer()">Controleer</button>
+          <button type="button" class="btn-action btn-next" id="i-btn-next" onclick="invullenVolgend()" style="display:none;">Volgend element →</button>
+        </div>
+        <div class="feedback" id="i-feedback"></div>
+        <p class="hint" id="i-hint"></p>
+      </div>
+
+      <!-- NIVEAU ZOEKEN -->
+      <div id="lvl-zoeken" style="display:none;">
+        <div class="info-kaart">
+          <div class="info-item">
+            <div class="lbl">Protonen (p&#x207A;)</div>
+            <div class="val" id="z-p">—</div>
+          </div>
+          <div class="info-item">
+            <div class="lbl">Neutronen (n&#x2070;)</div>
+            <div class="val" id="z-n">—</div>
+          </div>
+          <div class="info-item">
+            <div class="lbl">Elektronen (e&#x207B;)</div>
+            <div class="val" id="z-e">—</div>
+          </div>
+          <div class="info-item">
+            <div class="lbl">Lading</div>
+            <div class="val" id="z-lading">—</div>
+          </div>
+        </div>
+
+        <p class="ps-instruct">Klik op het juiste element in het periodiek systeem:</p>
+        <div class="ps-wrap">
+          <div class="ps-grid" id="ps-grid"></div>
+        </div>
+        <p class="ps-legend" id="ps-legend">Klik op een element om te selecteren, dan op Controleer.</p>
+
+        <div class="buttons">
+          <button type="button" class="btn-action btn-check" id="z-btn-check" onclick="zoekenControleer()">Controleer</button>
+          <button type="button" class="btn-action btn-next" id="z-btn-next" onclick="zoekenVolgend()" style="display:none;">Volgend element →</button>
+        </div>
+        <div class="feedback" id="z-feedback"></div>
+        <p class="hint" id="z-hint"></p>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const ELEMENTEN = [
+      {naam:"Waterstof", symbool:"H",  Z:1,  isotopen:[1,2,3]},
+      {naam:"Helium",    symbool:"He", Z:2,  isotopen:[3,4]},
+      {naam:"Lithium",   symbool:"Li", Z:3,  isotopen:[6,7]},
+      {naam:"Beryllium", symbool:"Be", Z:4,  isotopen:[9,10]},
+      {naam:"Boor",      symbool:"B",  Z:5,  isotopen:[10,11]},
+      {naam:"Koolstof",  symbool:"C",  Z:6,  isotopen:[12,13,14]},
+      {naam:"Stikstof",  symbool:"N",  Z:7,  isotopen:[14,15]},
+      {naam:"Zuurstof",  symbool:"O",  Z:8,  isotopen:[16,17,18]},
+      {naam:"Fluor",     symbool:"F",  Z:9,  isotopen:[19]},
+      {naam:"Neon",      symbool:"Ne", Z:10, isotopen:[20,21,22]},
+      {naam:"Natrium",   symbool:"Na", Z:11, isotopen:[23,24]},
+      {naam:"Magnesium", symbool:"Mg", Z:12, isotopen:[24,25,26]},
+      {naam:"Aluminium", symbool:"Al", Z:13, isotopen:[27]},
+      {naam:"Silicium",  symbool:"Si", Z:14, isotopen:[28,29,30]},
+      {naam:"Fosfor",    symbool:"P",  Z:15, isotopen:[31,32,33]},
+      {naam:"Zwavel",    symbool:"S",  Z:16, isotopen:[32,33,34,36]},
+      {naam:"Chloor",    symbool:"Cl", Z:17, isotopen:[35,37]},
+      {naam:"Argon",     symbool:"Ar", Z:18, isotopen:[36,38,40]},
+      {naam:"Kalium",    symbool:"K",  Z:19, isotopen:[39,40,41]},
+      {naam:"Calcium",   symbool:"Ca", Z:20, isotopen:[40,42,44,48]},
+      {naam:"Scandium",  symbool:"Sc", Z:21, isotopen:[45]},
+      {naam:"Titaan",    symbool:"Ti", Z:22, isotopen:[46,48,50]},
+      {naam:"Vanadium",  symbool:"V",  Z:23, isotopen:[51]},
+      {naam:"Chroom",    symbool:"Cr", Z:24, isotopen:[52,53,54]},
+      {naam:"Mangaan",   symbool:"Mn", Z:25, isotopen:[55]},
+      {naam:"IJzer",     symbool:"Fe", Z:26, isotopen:[54,56,57,58]},
+      {naam:"Kobalt",    symbool:"Co", Z:27, isotopen:[59]},
+      {naam:"Nikkel",    symbool:"Ni", Z:28, isotopen:[58,60,62]},
+      {naam:"Koper",     symbool:"Cu", Z:29, isotopen:[63,65]},
+      {naam:"Zink",      symbool:"Zn", Z:30, isotopen:[64,66,68]},
+      {naam:"Gallium",   symbool:"Ga", Z:31, isotopen:[69,71]},
+      {naam:"Germanium", symbool:"Ge", Z:32, isotopen:[70,72,74]},
+      {naam:"Arseen",    symbool:"As", Z:33, isotopen:[75]},
+      {naam:"Seleen",    symbool:"Se", Z:34, isotopen:[78,80]},
+      {naam:"Broom",     symbool:"Br", Z:35, isotopen:[79,81]},
+      {naam:"Krypton",   symbool:"Kr", Z:36, isotopen:[78,80,82,84]},
+      {naam:"Zilver",    symbool:"Ag", Z:47, isotopen:[107,109]},
+      {naam:"Jood",      symbool:"I",  Z:53, isotopen:[127,131]},
+      {naam:"Barium",    symbool:"Ba", Z:56, isotopen:[137,138]},
+      {naam:"Goud",      symbool:"Au", Z:79, isotopen:[197]},
+      {naam:"Kwik",      symbool:"Hg", Z:80, isotopen:[198,200,202]},
+      {naam:"Lood",      symbool:"Pb", Z:82, isotopen:[206,207,208]},
+      {naam:"Uranium",   symbool:"U",  Z:92, isotopen:[235,238]},
+    ];
+
+    const PS_DATA = [
+      {Z:1,s:"H",r:1,c:1},{Z:2,s:"He",r:1,c:18},
+      {Z:3,s:"Li",r:2,c:1},{Z:4,s:"Be",r:2,c:2},
+      {Z:5,s:"B",r:2,c:13},{Z:6,s:"C",r:2,c:14},{Z:7,s:"N",r:2,c:15},{Z:8,s:"O",r:2,c:16},{Z:9,s:"F",r:2,c:17},{Z:10,s:"Ne",r:2,c:18},
+      {Z:11,s:"Na",r:3,c:1},{Z:12,s:"Mg",r:3,c:2},
+      {Z:13,s:"Al",r:3,c:13},{Z:14,s:"Si",r:3,c:14},{Z:15,s:"P",r:3,c:15},{Z:16,s:"S",r:3,c:16},{Z:17,s:"Cl",r:3,c:17},{Z:18,s:"Ar",r:3,c:18},
+      {Z:19,s:"K",r:4,c:1},{Z:20,s:"Ca",r:4,c:2},
+      {Z:21,s:"Sc",r:4,c:3},{Z:22,s:"Ti",r:4,c:4},{Z:23,s:"V",r:4,c:5},{Z:24,s:"Cr",r:4,c:6},{Z:25,s:"Mn",r:4,c:7},{Z:26,s:"Fe",r:4,c:8},{Z:27,s:"Co",r:4,c:9},{Z:28,s:"Ni",r:4,c:10},{Z:29,s:"Cu",r:4,c:11},{Z:30,s:"Zn",r:4,c:12},
+      {Z:31,s:"Ga",r:4,c:13},{Z:32,s:"Ge",r:4,c:14},{Z:33,s:"As",r:4,c:15},{Z:34,s:"Se",r:4,c:16},{Z:35,s:"Br",r:4,c:17},{Z:36,s:"Kr",r:4,c:18},
+      {Z:37,s:"Rb",r:5,c:1},{Z:38,s:"Sr",r:5,c:2},
+      {Z:39,s:"Y",r:5,c:3},{Z:40,s:"Zr",r:5,c:4},{Z:41,s:"Nb",r:5,c:5},{Z:42,s:"Mo",r:5,c:6},{Z:43,s:"Tc",r:5,c:7},{Z:44,s:"Ru",r:5,c:8},{Z:45,s:"Rh",r:5,c:9},{Z:46,s:"Pd",r:5,c:10},{Z:47,s:"Ag",r:5,c:11},{Z:48,s:"Cd",r:5,c:12},
+      {Z:49,s:"In",r:5,c:13},{Z:50,s:"Sn",r:5,c:14},{Z:51,s:"Sb",r:5,c:15},{Z:52,s:"Te",r:5,c:16},{Z:53,s:"I",r:5,c:17},{Z:54,s:"Xe",r:5,c:18},
+      {Z:55,s:"Cs",r:6,c:1},{Z:56,s:"Ba",r:6,c:2},
+      {Z:57,s:"La",r:6,c:3},{Z:72,s:"Hf",r:6,c:4},{Z:73,s:"Ta",r:6,c:5},{Z:74,s:"W",r:6,c:6},{Z:75,s:"Re",r:6,c:7},{Z:76,s:"Os",r:6,c:8},{Z:77,s:"Ir",r:6,c:9},{Z:78,s:"Pt",r:6,c:10},{Z:79,s:"Au",r:6,c:11},{Z:80,s:"Hg",r:6,c:12},
+      {Z:81,s:"Tl",r:6,c:13},{Z:82,s:"Pb",r:6,c:14},{Z:83,s:"Bi",r:6,c:15},{Z:84,s:"Po",r:6,c:16},{Z:85,s:"At",r:6,c:17},{Z:86,s:"Rn",r:6,c:18},
+      {Z:87,s:"Fr",r:7,c:1},{Z:88,s:"Ra",r:7,c:2},
+      {Z:89,s:"Ac",r:7,c:3},{Z:104,s:"Rf",r:7,c:4},{Z:105,s:"Db",r:7,c:5},{Z:106,s:"Sg",r:7,c:6},{Z:107,s:"Bh",r:7,c:7},{Z:108,s:"Hs",r:7,c:8},{Z:109,s:"Mt",r:7,c:9},{Z:110,s:"Ds",r:7,c:10},{Z:111,s:"Rg",r:7,c:11},{Z:112,s:"Cn",r:7,c:12},
+      {Z:113,s:"Nh",r:7,c:13},{Z:114,s:"Fl",r:7,c:14},{Z:115,s:"Mc",r:7,c:15},{Z:116,s:"Lv",r:7,c:16},{Z:117,s:"Ts",r:7,c:17},{Z:118,s:"Og",r:7,c:18},
+    ];
+
+    const ZOEK_LADINGEN = [{l:0},{l:0},{l:0},{l:0},{l:1},{l:2},{l:-1},{l:-2}];
+    const ZOEKBARE_Z = new Set(ELEMENTEN.map(e => e.Z));
+
+    let niveau = 'invullen';
+    let score = 0, totaal = 0;
+    let huidigI = null, huidigZ = null, gekozenZ = null;
+
+    function setLevel(lvl) {
+      niveau = lvl;
+      document.getElementById('btn-lvl-invullen').className = 'lvl-btn' + (lvl === 'invullen' ? ' active' : '');
+      document.getElementById('btn-lvl-zoeken').className   = 'lvl-btn' + (lvl === 'zoeken'   ? ' active' : '');
+      document.getElementById('lvl-invullen').style.display = lvl === 'invullen' ? '' : 'none';
+      document.getElementById('lvl-zoeken').style.display   = lvl === 'zoeken'   ? '' : 'none';
+      score = 0; totaal = 0; updScore();
+      if (lvl === 'invullen') invullenVolgend();
+      else zoekenVolgend();
+    }
+
+    function updScore() {
+      document.getElementById('score').textContent = score;
+      document.getElementById('total').textContent = totaal;
+    }
+
+    function invullenVolgend() {
+      const el = ELEMENTEN[Math.floor(Math.random() * ELEMENTEN.length)];
+      const A  = el.isotopen[Math.floor(Math.random() * el.isotopen.length)];
+      huidigI  = { ...el, A };
+
+      document.getElementById('i-A').textContent    = A;
+      document.getElementById('i-Z').textContent    = el.Z;
+      document.getElementById('i-X').textContent    = el.symbool;
+      document.getElementById('i-naam').textContent = el.naam;
+
+      const isIsotoop = el.isotopen.length > 1;
+      document.getElementById('i-sub').textContent = isIsotoop
+        ? 'Isotoop \u2014 massagetal A\u00A0=\u00A0' + A
+        : 'Neutraal atoom';
+
+      ['ii-p', 'ii-n', 'ii-e'].forEach(id => {
+        const inp = document.getElementById(id);
+        inp.value = '';
+        inp.disabled = false;
+        inp.className = '';
+      });
+      document.getElementById('i-feedback').className = 'feedback';
+      document.getElementById('i-feedback').textContent = '';
+      document.getElementById('i-hint').textContent = '';
+      document.getElementById('i-btn-next').style.display  = 'none';
+      document.getElementById('i-btn-check').style.display = '';
+      document.getElementById('ii-p').focus();
+    }
+
+    function invullenControleer() {
+      if (!huidigI) return;
+      const p = parseInt(document.getElementById('ii-p').value);
+      const n = parseInt(document.getElementById('ii-n').value);
+      const e = parseInt(document.getElementById('ii-e').value);
+
+      const cP = huidigI.Z;
+      const cN = huidigI.A - huidigI.Z;
+      const cE = huidigI.Z;
+
+      totaal++; updScore();
+
+      const okP = p === cP, okN = n === cN, okE = e === cE;
+
+      const inpP = document.getElementById('ii-p');
+      const inpN = document.getElementById('ii-n');
+      const inpE = document.getElementById('ii-e');
+
+      inpP.className = okP ? 'inp-ok' : 'inp-err';
+      inpN.className = okN ? 'inp-ok' : 'inp-err';
+      inpE.className = okE ? 'inp-ok' : 'inp-err';
+      inpP.disabled = inpN.disabled = inpE.disabled = true;
+
+      const fb = document.getElementById('i-feedback');
+      if (okP && okN && okE) {
+        score++; updScore();
+        fb.className = 'feedback ok';
+        fb.textContent = 'Correct! Goed gedaan.';
+        document.getElementById('i-hint').textContent = '';
+      } else {
+        fb.className = 'feedback err';
+        fb.textContent = 'Niet helemaal goed. Correcte antwoorden:';
+        const h = [];
+        if (!okP) h.push('Protonen\u00A0=\u00A0' + cP + ' (= Z)');
+        if (!okN) h.push('Neutronen\u00A0=\u00A0' + cN + ' (= A\u2212Z = ' + huidigI.A + '\u2212' + huidigI.Z + ')');
+        if (!okE) h.push('Elektronen\u00A0=\u00A0' + cE + ' (= Z, neutraal atoom)');
+        document.getElementById('i-hint').textContent = h.join(' \u00B7 ');
+      }
+      document.getElementById('i-btn-next').style.display  = '';
+      document.getElementById('i-btn-check').style.display = 'none';
+    }
+
+    function bouwPS() {
+      const grid = document.getElementById('ps-grid');
+      grid.innerHTML = '';
+      PS_DATA.forEach(el => {
+        const cel = document.createElement('div');
+        cel.className = 'el-cell' + (ZOEKBARE_Z.has(el.Z) ? '' : ' inactive');
+        cel.dataset.z = el.Z;
+        cel.style.gridRow    = el.r;
+        cel.style.gridColumn = el.c;
+        cel.innerHTML = '<span class="z-num">' + el.Z + '</span><span class="sym">' + el.s + '</span>';
+        if (ZOEKBARE_Z.has(el.Z)) cel.addEventListener('click', () => psKlik(el.Z, cel));
+        grid.appendChild(cel);
+      });
+    }
+
+    function psReset() {
+      document.querySelectorAll('.el-cell').forEach(c => c.classList.remove('selected', 'correct-cell', 'wrong-cell'));
+      gekozenZ = null;
+    }
+
+    function psKlik(z, cel) {
+      if (document.getElementById('z-btn-check').style.display === 'none') return;
+      psReset();
+      gekozenZ = z;
+      cel.classList.add('selected');
+      document.getElementById('ps-legend').textContent =
+        'Geselecteerd: ' + cel.querySelector('.sym').textContent + ' (Z\u00A0=\u00A0' + z + ')';
+    }
+
+    function zoekenVolgend() {
+      const el   = ELEMENTEN[Math.floor(Math.random() * ELEMENTEN.length)];
+      const A    = el.isotopen[Math.floor(Math.random() * el.isotopen.length)];
+      const lObj = ZOEK_LADINGEN[Math.floor(Math.random() * ZOEK_LADINGEN.length)];
+      huidigZ = { ...el, A, lading: lObj.l };
+
+      document.getElementById('z-p').textContent      = el.Z;
+      document.getElementById('z-n').textContent      = A - el.Z;
+      document.getElementById('z-e').textContent      = el.Z - lObj.l;
+      document.getElementById('z-lading').textContent = lObj.l === 0
+        ? '0 (neutraal)'
+        : (lObj.l > 0 ? '+' + lObj.l : '' + lObj.l);
+
+      psReset();
+      document.getElementById('z-feedback').className = 'feedback';
+      document.getElementById('z-feedback').textContent = '';
+      document.getElementById('z-hint').textContent = '';
+      document.getElementById('z-btn-next').style.display  = 'none';
+      document.getElementById('z-btn-check').style.display = '';
+      document.getElementById('ps-legend').textContent = 'Klik op een element om te selecteren, dan op Controleer.';
+    }
+
+    function zoekenControleer() {
+      if (!huidigZ) return;
+      if (gekozenZ === null) {
+        document.getElementById('z-hint').textContent = 'Selecteer eerst een element op het periodiek systeem.';
+        return;
+      }
+      totaal++; updScore();
+
+      const correct    = gekozenZ === huidigZ.Z;
+      const gekozenCel = document.querySelector('.el-cell[data-z="' + gekozenZ + '"]');
+      const correctCel = document.querySelector('.el-cell[data-z="' + huidigZ.Z + '"]');
+
+      psReset();
+      if (correct) {
+        gekozenCel && gekozenCel.classList.add('correct-cell');
+        score++; updScore();
+        document.getElementById('z-feedback').className = 'feedback ok';
+        document.getElementById('z-feedback').textContent =
+          'Correct! Het is ' + huidigZ.naam + ' (' + huidigZ.symbool + ', Z\u00A0=\u00A0' + huidigZ.Z + ').';
+        document.getElementById('z-hint').textContent = '';
+      } else {
+        gekozenCel && gekozenCel.classList.add('wrong-cell');
+        correctCel && correctCel.classList.add('correct-cell');
+        document.getElementById('z-feedback').className = 'feedback err';
+        document.getElementById('z-feedback').textContent =
+          'Niet correct. Het juiste antwoord is ' + huidigZ.naam + ' (' + huidigZ.symbool + ', Z\u00A0=\u00A0' + huidigZ.Z + ').';
+        document.getElementById('z-hint').textContent =
+          'Tip: atoomnummer Z = aantal protonen. Het juiste element is groen gemarkeerd.';
+      }
+      document.getElementById('z-btn-next').style.display  = '';
+      document.getElementById('z-btn-check').style.display = 'none';
+    }
+
+    document.addEventListener('keydown', function(ev) {
+      if (ev.key !== 'Enter') return;
+      if (niveau === 'invullen') {
+        if (document.getElementById('i-btn-check').style.display !== 'none') invullenControleer();
+        else invullenVolgend();
+      } else {
+        if (document.getElementById('z-btn-check').style.display !== 'none') zoekenControleer();
+        else zoekenVolgend();
+      }
+    });
+
+    bouwPS();
+    invullenVolgend();
+  </script>
+</body>
+</html>
