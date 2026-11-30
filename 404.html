@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>404 — Pagina niet gevonden | Oefenprogramma's NaSk</title>
+  <style>
+    :root {
+      --bg-blue: #1e78b8;
+      --header-blue: #166299;
+      --accent: #f59e0b;
+      --accent-soft: #fef3c7;
+      --text-main: #1e293b;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-blue);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Bovenbalk in stijl van de hoofdpagina */
+    .topbar {
+      background-color: var(--header-blue);
+      padding: 0.85rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+    }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      background-color: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding: 0.45rem 0.9rem;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      transition: background-color 0.15s ease;
+    }
+
+    .back-btn:hover {
+      background-color: rgba(255, 255, 255, 0.28);
+    }
+
+    .topbar-title {
+      color: rgba(255, 255, 255, 0.9);
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+
+    /* Hoofdkaart */
+    .main-wrapper {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 1.5rem 1rem;
+    }
+
+    .container {
+      background: #ffffff;
+      padding: 2rem 1.75rem;
+      border-radius: 12px;
+      border-top: 4px solid var(--accent);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+      max-width: 600px;
+      width: 100%;
+      text-align: center;
+    }
+
+    .status-badge {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #b45309;
+      background-color: var(--accent-soft);
+      padding: 0.25rem 0.7rem;
+      border-radius: 999px;
+      margin-bottom: 0.75rem;
+    }
+
+    .error-code {
+      font-size: 3.4rem;
+      font-weight: 800;
+      line-height: 1;
+      color: var(--header-blue);
+      letter-spacing: -0.03em;
+      margin-bottom: 0.4rem;
+    }
+
+    .error-code span {
+      color: var(--accent);
+    }
+
+    h1 {
+      font-size: 1.4rem;
+      color: var(--text-main);
+      margin-bottom: 0.6rem;
+    }
+
+    .subtitle {
+      font-size: 0.96rem;
+      color: var(--text-muted);
+      line-height: 1.55;
+      max-width: 470px;
+      margin: 0 auto 1.4rem;
+    }
+
+    /* Interactieve stroomkring */
+    .lab-box {
+      background-color: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem 1rem 1.15rem;
+      margin-bottom: 1.4rem;
+    }
+
+    .lab-caption {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 0.35rem;
+    }
+
+    .circuit-svg {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .switch-area {
+      cursor: pointer;
+    }
+
+    .switch-blade {
+      transition: transform 0.22s ease;
+      transform-origin: 185px 40px;
+    }
+
+    .circuit-closed .switch-blade {
+      transform: rotate(24deg);
+    }
+
+    .lamp-glow {
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+
+    .circuit-closed .lamp-glow {
+      opacity: 1;
+    }
+
+    .circuit-closed .lamp-bulb {
+      fill: #fde047;
+    }
+
+    .lab-status {
+      margin-top: 0.5rem;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: #b45309;
+      min-height: 1.3em;
+    }
+
+    .lab-status.closed {
+      color: #059669;
+    }
+
+    /* Knoppen */
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.75rem;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      padding: 0.75rem 1.3rem;
+      border-radius: 9px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      border: none;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.99);
+    }
+
+    .btn-primary {
+      background-color: var(--bg-blue);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--header-blue);
+    }
+
+    .btn-secondary {
+      background-color: #f1f5f9;
+      color: var(--text-main);
+      border: 1px solid #cbd5e1;
+    }
+
+    .btn-secondary:hover {
+      background-color: #e2e8f0;
+    }
+
+    .formula-joke {
+      margin-top: 1.35rem;
+      padding-top: 0.9rem;
+      border-top: 1px solid #f1f5f9;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    footer {
+      text-align: center;
+      padding: 1rem;
+      color: rgba(255, 255, 255, 0.8);
+      font-size: 0.82rem;
+      background-color: rgba(0, 0, 0, 0.1);
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <a href="index.html" class="back-btn">← Alle oefeningen</a>
+    <span class="topbar-title">Oefenprogramma's NaSk</span>
+  </header>
+
+  <main class="main-wrapper">
+    <div class="container">
+      <span class="status-badge">Foutcode 404 · Open stroomkring</span>
+      <div class="error-code">4<span>0</span>4</div>
+      <h1>Deze oefening staat nog in de steigers!</h1>
+      <p class="subtitle">
+        Volgens de <em>Wet van Behoud van Pagina's</em> bestaat dit bestand nog niet — of hij is even verdampt uit het practicumlokaal.
+      </p>
+
+      <!-- Interactieve schakeling -->
+      <div class="lab-box">
+        <div class="lab-caption">Klik op de schakelaar hieronder om de stroomkring te testen:</div>
+        <svg id="circuit-svg" class="circuit-svg" viewBox="0 0 380 155" width="380" height="155" xmlns="http://www.w3.org/2000/svg">
+          <!-- Gloei-effect wanneer lamp brandt -->
+          <g class="lamp-glow">
+            <circle cx="315" cy="85" r="28" fill="#fef08a" opacity="0.65" />
+            <line x1="315" y1="46" x2="315" y2="54" stroke="#f59e0b" stroke-width="2.5" stroke-linecap="round" />
+            <line x1="348" y1="65" x2="341" y2="70" stroke="#f59e0b" stroke-width="2.5" stroke-linecap="round" />
+            <line x1="348" y1="105" x2="341" y2="100" stroke="#f59e0b" stroke-width="2.5" stroke-linecap="round" />
+            <line x1="315" y1="124" x2="315" y2="116" stroke="#f59e0b" stroke-width="2.5" stroke-linecap="round" />
+          </g>
+
+          <!-- Draden -->
+          <line x1="65" y1="40" x2="185" y2="40" stroke="#1e293b" stroke-width="2.4" />
+          <line x1="245" y1="40" x2="315" y2="40" stroke="#1e293b" stroke-width="2.4" />
+          <line x1="315" y1="40" x2="315" y2="67" stroke="#1e293b" stroke-width="2.4" />
+          <line x1="315" y1="103" x2="315" y2="130" stroke="#1e293b" stroke-width="2.4" />
+          <line x1="315" y1="130" x2="65" y2="130" stroke="#1e293b" stroke-width="2.4" />
+          <line x1="65" y1="130" x2="65" y2="92" stroke="#1e293b" stroke-width="2.4" />
+          <line x1="65" y1="78" x2="65" y2="40" stroke="#1e293b" stroke-width="2.4" />
+
+          <!-- Spanningsbron (batterij) -->
+          <line x1="48" y1="78" x2="82" y2="78" stroke="#1e293b" stroke-width="3.2" />
+          <line x1="55" y1="92" x2="75" y2="92" stroke="#1e293b" stroke-width="3.2" />
+          <text x="24" y="89" font-size="12" font-weight="700" fill="#64748b">12 V</text>
+
+          <!-- Klikbare schakelaar -->
+          <g class="switch-area" onclick="toggleCircuit()" role="button" tabindex="0" aria-label="Schakelaar omzetten">
+            <rect x="172" y="10" width="86" height="45" fill="transparent" />
+            <circle cx="185" cy="40" r="4.5" fill="#1e293b" />
+            <circle cx="245" cy="40" r="4.5" fill="#1e293b" />
+            <line class="switch-blade" x1="185" y1="40" x2="242" y2="16" stroke="#0284c7" stroke-width="3.2" stroke-linecap="round" />
+            <text x="215" y="13" text-anchor="middle" font-size="11" font-weight="700" fill="#0284c7">Klik hier</text>
+          </g>
+
+          <!-- Lampje -->
+          <circle class="lamp-bulb" cx="315" cy="85" r="18" fill="#ffffff" stroke="#1e293b" stroke-width="2.4" />
+          <line x1="302" y1="72" x2="328" y2="98" stroke="#1e293b" stroke-width="2.2" />
+          <line x1="328" y1="72" x2="302" y2="98" stroke="#1e293b" stroke-width="2.2" />
+        </svg>
+
+        <div id="lab-status" class="lab-status">
+          Stroomkring is open (I = 0 A) — pagina niet aangesloten.
+        </div>
+      </div>
+
+      <div class="btn-group">
+        <a href="index.html" class="btn btn-primary">← Terug naar het overzicht</a>
+        <button onclick="openRandomExercise()" class="btn btn-secondary">🎲 Willekeurige oefening</button>
+      </div>
+
+      <p class="formula-joke">
+        Tip: Op het overzicht zie je alle oefenprogramma's die al wél live staan.
+      </p>
+    </div>
+  </main>
+
+  <footer>
+    Oefenplatform NaSk — Vrij te gebruiken voor leerlingen en docenten in het voortgezet onderwijs · D. van der Leest
+  </footer>
+
+  <script>
+    let isClosed = false;
+
+    function toggleCircuit() {
+      isClosed = !isClosed;
+      const svg = document.getElementById('circuit-svg');
+      const status = document.getElementById('lab-status');
+
+      svg.classList.toggle('circuit-closed', isClosed);
+
+      if (isClosed) {
+        status.textContent = 'Stroomkring gesloten! Het lampje brandt, maar de pagina blijft helaas 404.';
+        status.classList.add('closed');
+      } else {
+        status.textContent = 'Stroomkring is open (I = 0 A) — pagina niet aangesloten.';
+        status.classList.remove('closed');
+      }
+    }
+
+    function openRandomExercise() {
+      const availablePages = [
+        'grootheden-eenheden.html',
+        'totale-weerstand.html'
+      ];
+      const randomPage = availablePages[Math.floor(Math.random() * availablePages.length)];
+      window.location.href = randomPage;
+    }
+  </script>
+
+</body>
+</html>
