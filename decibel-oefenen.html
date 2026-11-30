@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Decibel oefenen — NaSk</title>
+  <style>
+    :root {
+      --bg-blue: #1e78b8;
+      --header-blue: #166299;
+      --tile-color: #0d9488;
+      --tile-bg: #ccfbf1;
+      --success: #10b981;
+      --danger: #ef4444;
+      --text-main: #1e293b;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --bg-soft: #f8fafc;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-blue);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Bovenbalk in stijl van de hoofdpagina */
+    .topbar {
+      background-color: var(--header-blue);
+      padding: 0.85rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+    }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      background-color: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding: 0.45rem 0.9rem;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      transition: background-color 0.15s ease;
+    }
+
+    .back-btn:hover {
+      background-color: rgba(255, 255, 255, 0.28);
+    }
+
+    .topbar-title {
+      color: rgba(255, 255, 255, 0.9);
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+
+    /* Hoofdcontainer */
+    .main-wrapper {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 1.5rem 1rem;
+    }
+
+    .container {
+      background: #ffffff;
+      padding: 1.75rem;
+      border-radius: 12px;
+      border-top: 4px solid var(--tile-color);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+      max-width: 640px;
+      width: 100%;
+    }
+
+    .header-center {
+      text-align: center;
+      margin-bottom: 1.25rem;
+    }
+
+    .category-tag {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--tile-color);
+      background-color: var(--tile-bg);
+      padding: 0.2rem 0.6rem;
+      border-radius: 5px;
+      margin-bottom: 0.45rem;
+    }
+
+    h1 {
+      color: var(--text-main);
+      font-size: 1.45rem;
+      margin-bottom: 0.2rem;
+    }
+
+    .subtitle {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    /* De twee rekenregels */
+    .rules {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+      margin-bottom: 1.15rem;
+    }
+
+    @media (max-width: 520px) {
+      .rules {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .rule {
+      background-color: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 0.8rem 0.95rem;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      line-height: 1.55;
+    }
+
+    .rule strong {
+      display: block;
+      color: var(--text-main);
+      font-size: 0.9rem;
+      margin-bottom: 0.2rem;
+    }
+
+    /* Scorebord */
+    .scores {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.65rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .score-card {
+      background-color: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.6rem 0.75rem;
+      text-align: center;
+    }
+
+    .score-card .val {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .score-card .lbl {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    /* Vraagkaart */
+    .question-box {
+      background-color: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.25rem;
+    }
+
+    .q-label {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--tile-color);
+      margin-bottom: 0.5rem;
+    }
+
+    .q-text {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--text-main);
+      line-height: 1.6;
+      margin-bottom: 1.15rem;
+    }
+
+    .hint-box {
+      border-radius: 8px;
+      padding: 0.8rem 0.95rem;
+      font-size: 0.88rem;
+      line-height: 1.5;
+      margin-bottom: 1rem;
+      display: none;
+    }
+
+    .hint-box.bronnen {
+      background-color: #e0f2fe;
+      color: #075985;
+      border: 1px solid #bae6fd;
+    }
+
+    .hint-box.afstand {
+      background-color: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fde68a;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 0.6rem;
+      align-items: center;
+    }
+
+    .input-row input[type="number"] {
+      flex: 1;
+      font-size: 1.05rem;
+      padding: 0.72rem 0.9rem;
+      border-radius: 8px;
+      border: 2px solid #cbd5e1;
+      background-color: #ffffff;
+      color: var(--text-main);
+      outline: none;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+      -moz-appearance: textfield;
+    }
+
+    .input-row input[type="number"]::-webkit-outer-spin-button,
+    .input-row input[type="number"]::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+    }
+
+    .input-row input[type="number"]:focus {
+      border-color: var(--tile-color);
+    }
+
+    .input-row input.input-correct {
+      border-color: var(--success) !important;
+      background-color: #ecfdf5 !important;
+      color: #065f46;
+      font-weight: 700;
+    }
+
+    .input-row input.input-wrong {
+      border-color: var(--danger) !important;
+      background-color: #fef2f2 !important;
+      color: #991b1b;
+      font-weight: 700;
+    }
+
+    button {
+      font-size: 0.95rem;
+      font-weight: 700;
+      padding: 0.75rem 1.25rem;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+
+    button:active {
+      transform: scale(0.99);
+    }
+
+    button.primary {
+      background-color: var(--tile-color);
+      color: #ffffff;
+    }
+
+    button.primary:hover:not(:disabled) {
+      background-color: #0f766e;
+    }
+
+    button:disabled {
+      background-color: #cbd5e1;
+      cursor: not-allowed;
+    }
+
+    .btn-next {
+      width: 100%;
+      background-color: #2563eb;
+      color: #ffffff;
+    }
+
+    .btn-next:hover {
+      background-color: #1d4ed8;
+    }
+
+    .feedback {
+      margin-top: 1rem;
+      padding: 0.85rem 1rem;
+      border-radius: 8px;
+      font-size: 0.94rem;
+      line-height: 1.5;
+      display: none;
+    }
+
+    .feedback.correct {
+      background-color: #d1fae5;
+      color: #065f46;
+      border: 1px solid #a7f3d0;
+    }
+
+    .feedback.wrong {
+      background-color: #fee2e2;
+      color: #991b1b;
+      border: 1px solid #fecaca;
+    }
+
+    .next-row {
+      margin-top: 0.9rem;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <a href="index.html" class="back-btn">← Alle oefeningen</a>
+    <span class="topbar-title">Oefenprogramma's NaSk</span>
+  </header>
+
+  <main class="main-wrapper">
+    <div class="container">
+      <div class="header-center">
+        <span class="category-tag">Interactieve applicaties · Geluid</span>
+        <h1>Decibel oefenen</h1>
+        <p class="subtitle">Havo / vwo — twee regels, vier soorten vragen</p>
+      </div>
+
+      <div class="rules">
+        <div class="rule">
+          <strong>&#127908; Geluidsbronnen</strong>
+          ×2 bronnen → +3 dB<br>
+          ÷2 bronnen → −3 dB
+        </div>
+        <div class="rule">
+          <strong>&#8596; Afstand</strong>
+          ×2 afstand → −6 dB<br>
+          ÷2 afstand → +6 dB
+        </div>
+      </div>
+
+      <div class="scores">
+        <div class="score-card"><div class="val" id="s-goed" style="color: var(--success);">0</div><div class="lbl">Goed</div></div>
+        <div class="score-card"><div class="val" id="s-fout" style="color: var(--danger);">0</div><div class="lbl">Fout</div></div>
+        <div class="score-card"><div class="val" id="s-reeks" style="color: #ea580c;">0</div><div class="lbl">Reeks</div></div>
+      </div>
+
+      <div class="question-box">
+        <div class="q-label" id="qtype"></div>
+        <div class="q-text" id="qtext"></div>
+        <div class="hint-box" id="qhint"></div>
+        <div class="input-row">
+          <input type="number" id="ans-input" placeholder="Jouw antwoord..." />
+          <button class="primary" id="check-btn" onclick="checkAnswer()">Controleer</button>
+        </div>
+        <div class="feedback" id="feedback"></div>
+        <div class="next-row" id="next-row">
+          <button class="btn-next" onclick="nextQuestion()">Volgende vraag →</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const Q_TYPES = ['bronnen_db', 'afstand_db', 'db_bronnen', 'db_afstand'];
+    let score = { goed: 0, fout: 0, reeks: 0 };
+    let current = null;
+    let answered = false;
+
+    function rndInt(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+    function pow2(n) { return Math.pow(2, n); }
+
+    function generateQuestion() {
+      const type = Q_TYPES[rndInt(0, Q_TYPES.length - 1)];
+      const steps = rndInt(1, 4);
+      const multiply = Math.random() < 0.5;
+      let q = { type, steps, multiply };
+
+      if (type === 'bronnen_db') {
+        const factor = pow2(steps);
+        const startN = rndInt(1, 6);
+        const dbChange = steps * 3 * (multiply ? 1 : -1);
+        const startDb = rndInt(50, 85);
+        q.answer = startDb + dbChange;
+        q.category = 'bronnen';
+        const nl = multiply
+          ? `Het aantal bronnen wordt ${factor} keer zo groot (van ${startN} naar ${startN * factor}).`
+          : `Het aantal bronnen wordt ${factor} keer zo klein (van ${startN * factor} naar ${startN}).`;
+        q.text = `${nl} De geluidssterkte was ${startDb} dB. Wat is de nieuwe geluidssterkte in dB?`;
+        q.type_label = 'Bronnen → dB';
+        q.hint = 'Denk aan de regel voor geluidsbronnen: elke verdubbeling geeft +3 dB, elke halvering geeft −3 dB.';
+      } else if (type === 'afstand_db') {
+        const factor = pow2(steps);
+        const farther = multiply;
+        const dbChange = steps * 6 * (farther ? -1 : 1);
+        const startDb = rndInt(50, 90);
+        const startDist = rndInt(1, 5);
+        q.answer = startDb + dbChange;
+        q.category = 'afstand';
+        q.text = `De afstand tot de geluidsbron ${farther ? 'neemt toe' : 'neemt af'}: van ${farther ? startDist : startDist * factor} m naar ${farther ? startDist * factor : startDist} m. De geluidssterkte was ${startDb} dB. Wat is de nieuwe geluidssterkte in dB?`;
+        q.type_label = 'Afstand → dB';
+        q.hint = 'Denk aan de regel voor afstand: elke verdubbeling van de afstand geeft −6 dB, elke halvering geeft +6 dB.';
+      } else if (type === 'db_bronnen') {
+        const dbChange = steps * 3 * (multiply ? 1 : -1);
+        const startDb = rndInt(50, 85);
+        const endDb = startDb + dbChange;
+        q.answer = pow2(steps);
+        q.category = 'bronnen';
+        q.text = `De geluidssterkte gaat van ${startDb} dB naar ${endDb} dB. Het aantal geluidsbronnen ${multiply ? 'neemt toe' : 'neemt af'}. Met welke factor wordt het aantal bronnen ${multiply ? 'vermenigvuldigd' : 'gedeeld'}?`;
+        q.type_label = 'dB → factor bronnen';
+        q.hint = 'Denk aan de regel voor geluidsbronnen: elke verdubbeling geeft +3 dB, elke halvering geeft −3 dB.';
+      } else {
+        const dbChange = steps * 6 * (multiply ? -1 : 1);
+        const startDb = rndInt(50, 90);
+        const endDb = startDb + dbChange;
+        q.answer = pow2(steps);
+        q.category = 'afstand';
+        q.text = `De geluidssterkte gaat van ${startDb} dB naar ${endDb} dB. De afstand ${multiply ? 'neemt toe' : 'neemt af'}. Met welke factor wordt de afstand ${multiply ? 'vermenigvuldigd' : 'gedeeld'}?`;
+        q.type_label = 'dB → factor afstand';
+        q.hint = 'Denk aan de regel voor afstand: elke verdubbeling van de afstand geeft −6 dB, elke halvering geeft +6 dB.';
+      }
+      return q;
+    }
+
+    function loadQuestion() {
+      current = generateQuestion();
+      answered = false;
+      document.getElementById('qtype').textContent = current.type_label;
+      document.getElementById('qtext').textContent = current.text;
+      const hint = document.getElementById('qhint');
+      hint.style.display = 'none';
+      hint.textContent = '';
+      hint.className = 'hint-box';
+      const input = document.getElementById('ans-input');
+      input.value = '';
+      input.disabled = false;
+      input.className = '';
+      document.getElementById('check-btn').disabled = false;
+      const fb = document.getElementById('feedback');
+      fb.style.display = 'none';
+      fb.className = 'feedback';
+      document.getElementById('next-row').style.display = 'none';
+      input.focus();
+    }
+
+    function checkAnswer() {
+      if (answered) return;
+      const input = document.getElementById('ans-input');
+      const val = parseFloat(input.value);
+      if (isNaN(val)) return;
+
+      answered = true;
+      const correct = val === current.answer;
+      const fb = document.getElementById('feedback');
+      fb.style.display = 'block';
+
+      if (correct) {
+        score.goed++;
+        score.reeks++;
+        input.className = 'input-correct';
+        fb.className = 'feedback correct';
+        fb.innerHTML = '<strong>Goed!</strong> Het antwoord ' + current.answer + ' klopt.';
+      } else {
+        score.fout++;
+        score.reeks = 0;
+        input.className = 'input-wrong';
+        fb.className = 'feedback wrong';
+        fb.innerHTML = '<strong>Helaas.</strong> Het goede antwoord is <strong>' + current.answer + '</strong>.';
+        const hint = document.getElementById('qhint');
+        hint.textContent = '💡 ' + current.hint;
+        hint.className = 'hint-box ' + current.category;
+        hint.style.display = 'block';
+      }
+
+      input.disabled = true;
+      document.getElementById('check-btn').disabled = true;
+      document.getElementById('next-row').style.display = 'block';
+      updateScore();
+    }
+
+    function nextQuestion() { loadQuestion(); }
+
+    function updateScore() {
+      document.getElementById('s-goed').textContent = score.goed;
+      document.getElementById('s-fout').textContent = score.fout;
+      document.getElementById('s-reeks').textContent = score.reeks;
+    }
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Enter') {
+        if (!answered) {
+          checkAnswer();
+        } else {
+          nextQuestion();
+        }
+      }
+    });
+
+    loadQuestion();
+  </script>
+</body>
+</html>
